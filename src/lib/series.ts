@@ -22,6 +22,15 @@ export interface Series {
 
 export const SERIES: Series[] = [
   {
+    id: 'cs328',
+    title: 'CS328 · 分布式与云计算',
+    badge: 'CS328',
+    description:
+      '从网络上的一次请求出发，学习系统模型、进程通信、远程调用、线程与时钟，再进入云服务与云架构。按九份课件逐讲配图、推演协议并检查故障情形。',
+    color: 'sky',
+    weight: 10,
+  },
+  {
     id: 'internship',
     title: '实习专栏 · 道路场景算法与实现',
     badge: '实习',
