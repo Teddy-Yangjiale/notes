@@ -24,7 +24,7 @@ const tilt = [-0.7, 0.6, -0.5, 0.8][index % 4];
     <ol class="peek">
       {peek.map((n, i) => (
         <li>
-          <span class="no">{orderLabel(n.data.order, i + 1)}</span>
+          {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
           <span class="t">{n.data.shortTitle ?? n.data.title}</span>
         </li>
       ))}

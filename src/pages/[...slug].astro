@@ -4,6 +4,8 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { allNotes, fmtDate, notesInSeries, readingTime, swatchFor, withBase } from '../lib/notes';
 import { seriesById } from '../lib/series';
+import { paperTracks, type PaperTrack } from '../lib/paper-tracks';
+import { paperCatalog } from '../lib/paper-reading';
 
 export async function getStaticPaths() {
   const notes = await allNotes();
@@ -50,6 +52,8 @@ export async function getStaticPaths() {
 const { note, prev, next, series, position, total } = Astro.props;
 const { Content, headings } = await render(note);
 const { title, date, updated, tags, summary, draft } = note.data;
+const track = series?.id === 'papers' ? note.data.paperTrack : undefined;
+const roles = track ? paperCatalog.find(p => p.source === note.data.paperSource || p.note === note.id)?.roles : undefined;
 const mins = readingTime(note.body ?? '');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
@@ -63,7 +67,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             <span class="badge">{series.badge}</span>
             <span class="name">{series.title}</span>
           </a>
-          <span class="pos">第 {position} / {total} 篇</span>
+          {track && <a class="name" href={withBase(`/series/papers/${track}/`)}>{paperTracks[track].title}</a>}
+          {series.id !== 'papers' && <span class="pos">第 {position} / {total} 篇</span>}
         </nav>
       ) : (
         <a class="back" href={withBase('/')}>← 回到笔记墙</a>
@@ -108,10 +113,14 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
       <div class="prose">
         <Content />
+        {roles && roles.length > 1 && <aside class="paper-roles">
+          <h2>从不同方向读这篇论文</h2>
+          {roles.map(role => <p><a href={withBase(`/series/papers/${role.track}/`)}>{paperTracks[role.track as PaperTrack].title}</a> · {role.focus}</p>)}
+        </aside>}
       </div>
     </div>
 
-    <nav class="pager" data-pagefind-ignore>
+    {series?.id !== 'papers' && <nav class="pager" data-pagefind-ignore>
       {prev ? (
         <a class="pg" href={withBase(`/${prev.id}/`)}>
           <span class="hand">{series ? '← 上一篇' : '← 更早'}</span>
@@ -124,7 +133,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
           <b>{next.data.title}</b>
         </a>
       )}
-    </nav>
+    </nav>}
   </article>
 </BaseLayout>
 
@@ -268,6 +277,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
   /* ---------- 正文排版 ---------- */
   .prose { min-width: 0; max-width: var(--measure); font-size: 1.02rem; }
+  .paper-roles { margin-top: 2rem; }
+  .paper-roles p + p { margin-top: .65rem; }
   .prose > :global(* + *) { margin-top: 1.15em; }
 
   .prose :global(h2),

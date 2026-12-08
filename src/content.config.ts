@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { paperTracks, type PaperTrack } from './lib/paper-tracks';
 
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
@@ -18,6 +19,9 @@ const notes = defineCollection({
     // series 填 src/lib/series.ts 里定义的专栏 id，这篇笔记就归入那个合集，
     // 不再单独出现在首页的"散记"里。order 决定它在专栏内的顺序（从小到大）。
     series: z.string().optional(),
+    paperTrack: z.enum(Object.keys(paperTracks) as [PaperTrack, ...PaperTrack[]]).optional(),
+    paperSource: z.string().url().optional(),
+    paperPublished: z.coerce.date().optional(),
     order: z.number().optional(),
     // 专栏内的短标题，列表里用它代替长标题（可选）
     shortTitle: z.string().optional(),

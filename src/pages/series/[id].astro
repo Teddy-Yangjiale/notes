@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { paperTracks } from '../../lib/paper-tracks';
+import { catalogWithNotes } from '../../lib/paper-reading';
 import { allSeries, fmtDate, orderLabel, readingTime, swatchFor, withBase } from '../../lib/notes';
 
 export async function getStaticPaths() {
@@ -11,6 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { series, notes } = Astro.props;
+const catalog = series.id === 'papers' ? catalogWithNotes(notes) : [];
 
 const words = notes.reduce((sum, n) => sum + readingTime(n.body ?? ''), 0);
 const tagSet = new Set(notes.flatMap((n) => n.data.tags));
@@ -36,7 +39,7 @@ const span = notes.length
         )}
       </dl>
 
-      {tagSet.size > 0 && (
+      {series.id !== 'papers' && tagSet.size > 0 && (
         <ul class="tags">
           {[...tagSet].map((t) => (
             <li>
@@ -47,11 +50,28 @@ const span = notes.length
       )}
     </header>
 
-    <ol class="toc" data-sw={series.color}>
+    {series.id === 'papers' && <section>
+      <h2>岗位阅读清单</h2>
+      <p>{catalog.length} 份原文，{catalog.filter(p => p.article).length} 篇已有独立精读。同一篇可以从多个方向进入。</p>
+      <p><a href={withBase('/series/papers/reports-2026-h2/')}>2026 年下半年基座模型技术报告 →</a></p>
+    </section>}
+    {series.id === 'papers' && (
+      <nav aria-label="论文子专栏" class="tracks">
+        {Object.entries(paperTracks).map(([id, track]) => (
+          <a href={withBase(`/series/papers/${id}/`)}>
+            <strong>{track.title}</strong>
+            <small>{catalog.filter(p => p.roles.some(r => r.track === id)).length} 项</small>
+            <span>{track.question}</span>
+          </a>
+        ))}
+      </nav>
+    )}
+    {series.id === 'papers' && <h2>已刊解读</h2>}
+    <ol class:list={['toc', { 'paper-list': series.id === 'papers' }]} data-sw={series.color}>
       {notes.map((n, i) => (
         <li class="rise" style={`--i:${Math.min(i, 14)}`}>
           <a href={withBase(`/${n.id}/`)}>
-            <span class="no">{orderLabel(n.data.order, i + 1)}</span>
+            {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
             <span class="body">
               <span class="t">{n.data.title}</span>
               {n.data.summary && <span class="s">{n.data.summary}</span>}
@@ -65,6 +85,11 @@ const span = notes.length
 </BaseLayout>
 
 <style>
+  .tracks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; margin-bottom:2rem; }
+  .tracks a { display:grid; grid-template-columns:1fr auto; align-content:start; gap:.6rem; padding:1rem; background:var(--paper-card); border:1px solid var(--rule); border-radius:var(--radius); color:var(--ink); text-decoration:none; }
+  .tracks a:hover,.tracks a:focus-visible { border-color:var(--accent); }
+  .tracks small,.tracks span { color:var(--ink-soft); }
+  .tracks span { grid-column:1/-1; line-height:1.65; }
   .back {
     display: inline-block;
     margin-bottom: 1.3rem;
@@ -171,6 +196,7 @@ const span = notes.length
       box-shadow .26s ease,
       border-color .26s ease;
   }
+  .toc.paper-list a { grid-template-columns: minmax(0, 1fr) auto; }
 
   .no {
     font-family: var(--font-mono);

@@ -1,0 +1,2070 @@
+[
+  {
+    "title": "Transformer（Attention Is All You Need）",
+    "year": 2017,
+    "source": "https://arxiv.org/abs/1706.03762",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 1,
+        "focus": "从缩放点积、多头和 causal mask 读起。推导张量形状与时间复杂度，再画出训练和自回归生成的区别。"
+      }
+    ]
+  },
+  {
+    "title": "Chinchilla（Training Compute-Optimal Large Language Models）",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2203.15556",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 2,
+        "focus": "看固定算力下如何估计参数量和训练 token。用拟合曲线解释为什么同显卡预算下加参数未必划算。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSeek-V3 Technical Report",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2412.19437",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 3,
+        "focus": "连读 MLA、DeepSeekMoE、负载均衡、FP8 和训练系统。整理总参数、激活参数、计算、通信与显存的关系。"
+      }
+    ],
+    "note": "paper-deepseek-v3"
+  },
+  {
+    "title": "The Llama 3 Herd of Models",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2407.21783",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 4,
+        "focus": "模型厂的完整训练案例。看数据过滤与混合、并行训练、长上下文扩展及评测。区分训练基础设施和模型行为变化。"
+      }
+    ]
+  },
+  {
+    "title": "The FineWeb Datasets",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2406.17557",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 5,
+        "focus": "把网页清洗看成可验证的预训练设计。精读去重、过滤、数据质量对照，观察不同过滤条件对下游结果的影响。"
+      }
+    ]
+  },
+  {
+    "title": "Scaling Laws for Neural Language Models",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2001.08361",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 6,
+        "focus": "读损失随参数、数据、算力变化与预算拟合。直接和 Chinchilla 的实验假设与外推区间对照。"
+      }
+    ]
+  },
+  {
+    "title": "GPT-3（Language Models are Few-Shot Learners）",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2005.14165",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 7,
+        "focus": "从 zero／one／few-shot 评估协议理解上下文学习。关注提示敏感性与训练测试重叠检查。"
+      }
+    ],
+    "note": "paper-gpt3"
+  },
+  {
+    "title": "RoFormer（Rotary Position Embedding）",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2104.09864",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 8,
+        "focus": "推导 Q、K 旋转后的点积如何带相对位置信息。明确位置编码形式和长上下文外推要分别验证。"
+      }
+    ]
+  },
+  {
+    "title": "RMSNorm",
+    "year": 2019,
+    "source": "https://arxiv.org/abs/1910.07467",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 9,
+        "focus": "围绕 RMS 缩放、LayerNorm 的均值项和归一化位置做对比。把参数、运算以及深层训练稳定性分开看。"
+      }
+    ]
+  },
+  {
+    "title": "GLU Variants Improve Transformer",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2002.05202",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 10,
+        "focus": "推导 SwiGLU 的三组线性层以及匹配参数量的 hidden size。读激活替换消融，避免只背门控公式。"
+      }
+    ]
+  },
+  {
+    "title": "GQA（Grouped-Query Attention）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2305.13245",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 11,
+        "focus": "画出查询头和 K/V 头的对应关系，计算 MHA、GQA、MQA 的每 token 缓存，并理解从已有 MHA 检查点改造的成本。"
+      }
+    ]
+  },
+  {
+    "title": "Switch Transformers",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2101.03961",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 12,
+        "focus": "研究 top-1 路由、专家容量、token 溢出和负载均衡。对比激活 FLOPs 与跨设备通信各由什么决定。"
+      }
+    ]
+  },
+  {
+    "title": "DataComp-LM",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2406.11794",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 13,
+        "focus": "看怎么让不同语料配方在一致模型与计算设置下可比较。重点看基准设计及自建过滤器能否推广。"
+      }
+    ]
+  },
+  {
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1508.07909",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 14,
+        "focus": "读 BPE 频次合并和开放词表。自己走一遍短语料，观察字节和字符粒度对 token 效率的影响。"
+      }
+    ]
+  },
+  {
+    "title": "FlashAttention",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2205.14135",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 15,
+        "focus": "从数值等价和 online softmax 理解为什么换 attention 实现会改吞吐。写出它能降低的 I/O 与仍需承担的计算。"
+      },
+      {
+        "track": "infra",
+        "rank": 4,
+        "focus": "从 online softmax、tile 和内存读写量入手。分清减少 IO 与减少 attention FLOPs，能写出等价计算的检查方法。"
+      }
+    ]
+  },
+  {
+    "title": "AdamW（Decoupled Weight Decay Regularization）",
+    "year": 2017,
+    "source": "https://arxiv.org/abs/1711.05101",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 16,
+        "focus": "比较 Adam 的 L2 正则和独立权重衰减的更新式。连同学习率、warmup 和优化器状态一起解释训练设定。"
+      }
+    ]
+  },
+  {
+    "title": "Qwen3 Technical Report",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2505.09388",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 17,
+        "focus": "看预训练语料、长上下文及 dense／MoE 配置。顺读 thinking 与 non-thinking 如何统一，区分 pretraining 和 post-training 的分工。"
+      }
+    ]
+  },
+  {
+    "title": "Gated Delta Networks",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2412.06464",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 18,
+        "focus": "读 delta rule、门控状态更新和 chunkwise parallel 算法。对比固定递推状态、全注意力 KV 和各自的模型能力。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSeek-V4.1-Flash Technical Report",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2609.19969",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 19,
+        "focus": "看 causal encoder–decoder、KV 压缩与长上下文预填充。将架构收益按显存、算力、质量三轴核对。"
+      },
+      {
+        "track": "infra",
+        "rank": 17,
+        "focus": "从 CED 和长上下文 KV 压缩读起。用它核对预填充成本、KV 存储和传输、时延和质量权衡。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSeek-V4（Towards Highly Efficient Million-Token Context Intelligence）",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2606.19348",
+    "roles": [
+      {
+        "track": "reports",
+        "rank": 20,
+        "focus": "重点读 CSA／HCA 的职责分工，以及长上下文的精度与吞吐评测。拿 V3 和 V4.1 的报告横向对照。"
+      }
+    ]
+  },
+  {
+    "title": "InstructGPT（Training Language Models to Follow Instructions with Human Feedback）",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2203.02155",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 1,
+        "focus": "按 SFT、奖励模型、PPO 的数据与流程读。重点看人类偏好标注、评测设计和偏好与通用能力的取舍。"
+      }
+    ],
+    "note": "paper-instructgpt"
+  },
+  {
+    "title": "DPO（Direct Preference Optimization）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2305.18290",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 2,
+        "focus": "从 KL 正则的目标推到可用选优样本对训练的分类式损失。掌握参考模型、β 与偏好数据的作用。"
+      }
+    ],
+    "note": "paper-dpo"
+  },
+  {
+    "title": "DeepSeek-R1",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2501.12948",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 3,
+        "focus": "把 R1-Zero、R1 的多阶段线路和小模型蒸馏拆开。重点看可验证奖励和非推理能力如何回补。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 3,
+        "focus": "看可验证奖励、冷启动、拒绝采样与后续对齐，分清单轮推理经验迁移到工具环境时的新前提。"
+      }
+    ]
+  },
+  {
+    "title": "DAPO",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2503.14476",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 4,
+        "focus": "精读动态采样、非对称 clip、token-level loss 和超长惩罚如何分别处理训练问题。看消融和训练曲线。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 8,
+        "focus": "重点看动态采样如何丢掉无区分度的组、token-level loss 怎么处理长输出，再推哪些条件会影响 Agent 轨迹成本。"
+      }
+    ]
+  },
+  {
+    "title": "GKD（On-Policy Distillation of Language Models）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2306.13649",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 5,
+        "focus": "区分由 student 还是 teacher 采样，以及在相同前缀上比较何种分布。用一个失败的学生轨迹解释在线蒸馏的价值。"
+      }
+    ]
+  },
+  {
+    "title": "Deep Reinforcement Learning from Human Preferences",
+    "year": 2017,
+    "source": "https://arxiv.org/abs/1706.03741",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 6,
+        "focus": "理解比较标签怎样变成奖励模型。重点看反馈代价、主动采样和学到的代理奖励局限，为 RLHF 打基础。"
+      }
+    ]
+  },
+  {
+    "title": "PPO（Proximal Policy Optimization Algorithms）",
+    "year": 2017,
+    "source": "https://arxiv.org/abs/1707.06347",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 7,
+        "focus": "推导 probability ratio、advantage 正负号与 clipping。用小数例说明为什么裁剪只限制某些方向的更新收益。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 1,
+        "focus": "手推 ratio、旧策略采样和裁剪目标。用工具调用轨迹解释每一步 action 的概率来自哪里。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSeekMath",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2402.03300",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 8,
+        "focus": "精读 GRPO 的组内标准化与 reference KL。记录没有方差的奖励组会怎样、何时更适合过程评分。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 2,
+        "focus": "精读 GRPO 组内相对优势与 KL。推演同组全对或全错时训练信号如何变化。"
+      }
+    ],
+    "note": "paper-deepseekmath"
+  },
+  {
+    "title": "Is DPO Superior to PPO for LLM Alignment?",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2404.10719",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 9,
+        "focus": "读强化学习与离线偏好优化的受控比较、奖励模型与数据分布。区分论文实验发现和通用结论。"
+      }
+    ]
+  },
+  {
+    "title": "Let’s Verify Step by Step",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2305.20050",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 10,
+        "focus": "读过程监督对比终局监督、步骤标注与采样。关注测试时筛选提升不能直接当作在线 RL 提升。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 16,
+        "focus": "读步骤监督的构建与验证收益，推导怎样迁移到关键动作节点。区分数学答案重排与工具动作有因果效果的情况。"
+      }
+    ]
+  },
+  {
+    "title": "Constitutional AI",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2212.08073",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 11,
+        "focus": "分清生成批评与修订的数据阶段、AI 偏好监督和后续 RL。看模型反馈如何引入额外偏差。"
+      }
+    ],
+    "note": "paper-constitutional-ai"
+  },
+  {
+    "title": "Distilling the Knowledge in a Neural Network",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1503.02531",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 12,
+        "focus": "推导 temperature soft targets 和软硬标签权重，理解为何 teacher 的非最大类概率也能传递信息。"
+      }
+    ]
+  },
+  {
+    "title": "MiniLLM（On-Policy Distillation of Large Language Models）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2306.08543",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 13,
+        "focus": "从 reverse KL 与学生生成样本读起。与 GKD 对比方向和采样，重点看模式覆盖、生成长度和训练稳定性。"
+      }
+    ]
+  },
+  {
+    "title": "Tülu 3 Technical Report",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2411.15124",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 14,
+        "focus": "用开放配方把数据合成、SFT、DPO、可验证奖励与评测连成闭环。看数据隔离和能力分桶如何做。"
+      }
+    ]
+  },
+  {
+    "title": "Understanding R1-Zero-Like Training（Dr. GRPO）",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2503.20783",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 15,
+        "focus": "复查长度归一和组内方差归一的影响。把基础模型表现、奖励提升与真实数学正确率分开解释。"
+      }
+    ]
+  },
+  {
+    "title": "GSPO（Group Sequence Policy Optimization）",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2507.18071",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 16,
+        "focus": "手写序列级 ratio，与 GRPO 的 token 权重方式作对照。关注 MoE 和长序列下的训练稳定性。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 9,
+        "focus": "研究序列级近似概率比与训练稳定性。尝试区分一条回复、一段工具行动和一整条多轮轨迹的粒度。"
+      }
+    ]
+  },
+  {
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2306.05685",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 17,
+        "focus": "用位置偏差、冗长偏差等来设计裁判校准。精读与人工比较的一致性，以及分歧为何发生。"
+      }
+    ]
+  },
+  {
+    "title": "Kimi K2 Technical Report",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2507.20534",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 18,
+        "focus": "把 agent 数据合成、工具使用的训练和后训练评测串起来。检查工具任务的环境假设与结果口径。"
+      }
+    ]
+  },
+  {
+    "title": "Rethinking On-Policy Distillation of Large Language Models",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2604.13016",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 19,
+        "focus": "看 teacher／student 的推理模式兼容性、老师的新增能力与分布差异。读负例和局限性，避免把一个配方套给所有任务。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSeek-V3.2 Technical Report",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2512.02556",
+    "roles": [
+      {
+        "track": "post-training",
+        "rank": 20,
+        "focus": "重点读长链路工具轨迹构造、Agent 数据及训练设置，比较推理与工具使用的反馈怎么配合。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 19,
+        "focus": "读扩展 Agent 任务环境、在线工具交互与长轨迹训练的经验。对照各任务的奖励来源与可验收性。"
+      }
+    ]
+  },
+  {
+    "title": "ResNet（Deep Residual Learning for Image Recognition）",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1512.03385",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 1,
+        "focus": "理解残差连接怎样帮助优化深网络。看恒等捷径、投影和 bottleneck，能画两类残差块。"
+      }
+    ],
+    "note": "paper-resnet"
+  },
+  {
+    "title": "ViT（An Image Is Worth 16×16 Words）",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2010.11929",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 2,
+        "focus": "追踪 patch 到序列、位置嵌入和分类头，比较 patch 大小与计算量。重点读预训练规模实验。"
+      }
+    ],
+    "note": "paper-vit"
+  },
+  {
+    "title": "CLIP（Learning Transferable Visual Models From Natural Language Supervision）",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2103.00020",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 3,
+        "focus": "推导 batch 内图文对比损失和双向分类。看 zero-shot prompt、数据规模与域偏移。"
+      }
+    ]
+  },
+  {
+    "title": "DETR（End-to-End Object Detection with Transformers）",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2005.12872",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 4,
+        "focus": "理解 object queries、匈牙利匹配、无目标类别与集合预测。用 Faster R-CNN 对照训练和推理的变化。"
+      }
+    ]
+  },
+  {
+    "title": "SAM（Segment Anything）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2304.02643",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 5,
+        "focus": "看 prompt encoder、mask decoder、多个候选掩膜和数据引擎。用点、框输入对照泛化和失败情况。"
+      }
+    ]
+  },
+  {
+    "title": "Faster R-CNN",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1506.01497",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 6,
+        "focus": "掌握 RPN、proposal、二阶段检测和正负样本分配。面试可用它比较 anchor 设计与 DETR 集合匹配。"
+      }
+    ]
+  },
+  {
+    "title": "Feature Pyramid Networks for Object Detection",
+    "year": 2016,
+    "source": "https://arxiv.org/abs/1612.03144",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 7,
+        "focus": "手画自顶向下路径与横向连接，说明不同尺度目标怎么分层。重点看小目标收益与算量。"
+      }
+    ]
+  },
+  {
+    "title": "Mask R-CNN",
+    "year": 2017,
+    "source": "https://arxiv.org/abs/1703.06870",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 8,
+        "focus": "读 RoIAlign 插值和实例 mask 分支。区分量化坐标造成的对齐问题及独立类别掩膜的设计。"
+      }
+    ]
+  },
+  {
+    "title": "U-Net",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1505.04597",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 9,
+        "focus": "理解编码器／解码器与跨尺度 skip。用一个小目标分割任务解释定位精度与下采样的权衡。"
+      }
+    ],
+    "note": "paper-unet"
+  },
+  {
+    "title": "DINOv2",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2304.07193",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 10,
+        "focus": "关注数据构建、训练目标及冻结特征在像素与图像任务上的迁移。用线性探针和全量微调区分能力来源。"
+      }
+    ]
+  },
+  {
+    "title": "Grounding DINO",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2303.05499",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 11,
+        "focus": "追踪文本条件如何参与特征融合、query 选择和框预测。重点看开放词汇检测与 referring 表达。"
+      }
+    ]
+  },
+  {
+    "title": "LLaVA（Visual Instruction Tuning）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2304.08485",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 12,
+        "focus": "看视觉 encoder、连接层和语言模型的分工，理解图文指令数据怎样组织。核对语言先验导致的幻觉。"
+      }
+    ]
+  },
+  {
+    "title": "Qwen3-VL Technical Report",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2511.21631",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 13,
+        "focus": "读空间与时间位置建模、多尺度视觉特征进入 LLM 的路径。按 OCR、定位、长视频任务拆评测。"
+      }
+    ]
+  },
+  {
+    "title": "DDPM（Denoising Diffusion Probabilistic Models）",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2006.11239",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 14,
+        "focus": "推导前向加噪、反向去噪和噪声预测损失，解释时间步与采样速度的关系。"
+      }
+    ]
+  },
+  {
+    "title": "Latent Diffusion Models",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2112.10752",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 15,
+        "focus": "分清 VAE 压缩与 latent 去噪，画 cross-attention 条件线路。关注压缩对小物体和纹理的损失。"
+      }
+    ]
+  },
+  {
+    "title": "ControlNet",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2302.05543",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 16,
+        "focus": "追踪边缘、姿态等控制输入怎样影响扩散过程。理解冻结主干、可训练分支与零卷积的作用。"
+      }
+    ]
+  },
+  {
+    "title": "Video Generation Models as World Simulators",
+    "year": 2024,
+    "source": "https://openai.com/index/video-generation-models-as-world-simulators/",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 17,
+        "focus": "读时空 patch、视频尺寸和视频描述重写的公开设计。按时间一致性、运动与物理失败读示例，报告的公开实现细节有限。"
+      }
+    ]
+  },
+  {
+    "title": "SAM 2",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2408.00714",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 18,
+        "focus": "看视频记忆、跨帧跟踪和交互式纠错。准备遮挡、对象完整消失和再次出现三类测试。"
+      }
+    ]
+  },
+  {
+    "title": "NeRF",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2003.08934",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 19,
+        "focus": "手推射线上的体渲染权重和透射率，理解位置编码以及采样如何影响新视角重建。"
+      },
+      {
+        "track": "graphics",
+        "rank": 19,
+        "focus": "从连续辐射场和体渲染积分读起。与 3DGS 对照表示、渲染路径、推理时延与几何恢复。"
+      }
+    ],
+    "note": "paper-nerf"
+  },
+  {
+    "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2308.04079",
+    "roles": [
+      {
+        "track": "vision",
+        "rank": 20,
+        "focus": "理解 3D 协方差投影、splat 排序混合和 densification。分开评估渲染速度、跨视角质量、几何精度及显存。"
+      },
+      {
+        "track": "graphics",
+        "rank": 5,
+        "focus": "重点读 tile-based rasterization、深度排序、α 合成和 3D 协方差到 2D 投影。画出前向管线，量化显存和像素覆盖开销。"
+      }
+    ],
+    "note": "paper-3dgs"
+  },
+  {
+    "title": "Building Effective AI Agents",
+    "year": 2024,
+    "source": "https://www.anthropic.com/research/building-effective-agents",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 1,
+        "focus": "Anthropic 的工程实践报告。精读 routing、orchestrator–workers、evaluator–optimizer 等流程，以及何时需要模型自主决策。"
+      }
+    ]
+  },
+  {
+    "title": "ReAct（Synergizing Reasoning and Acting in Language Models）",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2210.03629",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 2,
+        "focus": "理解行动、工具观测和后续决策如何交替。读失败案例，把无效动作、循环和错误证据转成工具层测试。"
+      }
+    ],
+    "note": "paper-react"
+  },
+  {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2005.11401",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 3,
+        "focus": "分清检索器和生成器的作用，读 RAG-Sequence／RAG-Token 及证据可更新性。联系现代 RAG 的检索与生成分段评测。"
+      }
+    ]
+  },
+  {
+    "title": "SWE-agent（Agent-Computer Interfaces Enable Automated Software Engineering）",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2405.15793",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 4,
+        "focus": "看搜索、文件编辑、命令执行等工具接口如何影响修复成功。精读接口消融，和 SWE-bench 的环境一致性对照。"
+      }
+    ]
+  },
+  {
+    "title": "τ-bench（A Benchmark for Tool-Agent-User Interaction in Real-World Domains）",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2406.12045",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 5,
+        "focus": "精读政策约束、工具状态和模拟用户，理解一次成功与 pass^k 的区别。用作售后／客服 Agent 评测设计的参考。"
+      },
+      {
+        "track": "agentic-rl",
+        "rank": 15,
+        "focus": "看多轮交互和政策约束下怎样以环境状态判成败。用 pass^k 检查稳定性与单次成功率的差别。"
+      }
+    ]
+  },
+  {
+    "title": "Toolformer",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2302.04761",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 6,
+        "focus": "看工具调用候选的生成、筛选和训练，理解工具 result 如何影响语言建模。复习错误参数和调用价值如何验证。"
+      }
+    ],
+    "note": "paper-toolformer"
+  },
+  {
+    "title": "Gorilla（Large Language Model Connected with Massive APIs）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2305.15334",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 7,
+        "focus": "重点读 API 召回、参数生成及文档变化。把工具增加后的选择、schema 错误和版本管理变成独立指标。"
+      }
+    ]
+  },
+  {
+    "title": "ToolLLM",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2307.16789",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 8,
+        "focus": "读大工具库的数据构造、多步搜索和执行评测。关注训练轨迹的工具可用性，以及文档和执行状态是否同步。"
+      }
+    ]
+  },
+  {
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2004.04906",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 9,
+        "focus": "从双塔编码、困难负样本和召回评测读起，再和 BM25 对照。用于回答型号、代码符号等精准匹配为何需要混合检索。"
+      }
+    ]
+  },
+  {
+    "title": "Self-RAG",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2310.11511",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 10,
+        "focus": "看检索何时触发、模型如何给证据和答案打反思标签。测试高召回、错误证据和无资料三种场景。"
+      }
+    ]
+  },
+  {
+    "title": "RAPTOR",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2401.18059",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 11,
+        "focus": "读层级摘要树和不同粒度片段的检索。结合长文档问答对照局部细节召回与跨段推断。"
+      }
+    ]
+  },
+  {
+    "title": "From Local to Global（GraphRAG）",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2404.16130",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 12,
+        "focus": "关注实体关系提取、社区摘要和全局问答。对比它和按块 RAG 在全局问题、索引成本和证据回溯上的差异。"
+      }
+    ]
+  },
+  {
+    "title": "Lost in the Middle",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2307.03172",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 13,
+        "focus": "读关键信息位置与干扰段落对长上下文表现的影响。用同一文档换证据位置，验证截断、重排和摘要的作用。"
+      }
+    ]
+  },
+  {
+    "title": "MemGPT",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2310.08560",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 14,
+        "focus": "重点看分层记忆、状态换入换出及调用方式。联系长期偏好覆盖、权限和语义检索，分清记忆有效性与长度增加。"
+      }
+    ]
+  },
+  {
+    "title": "SWE-bench",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2310.06770",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 15,
+        "focus": "读 issue 到测试的构建、环境依赖和机器验收，关注解决率与测试覆盖的边界。2024 正式发表。"
+      }
+    ]
+  },
+  {
+    "title": "WebArena",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2307.13854",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 16,
+        "focus": "看可复现的真实感网站环境和功能完成判定。用于设计浏览器 Agent 的登录态、跨站状态与结果验证。"
+      }
+    ]
+  },
+  {
+    "title": "OSWorld",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2404.07972",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 17,
+        "focus": "读电脑操作任务的初始化状态、截图／控件信息和最终验收。比较同一任务上不同观察接口的错误类型。"
+      }
+    ]
+  },
+  {
+    "title": "AgentBench",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2308.03688",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 18,
+        "focus": "浏览多环境任务、交互协议和失败分类。把完成率与格式错误、不可恢复动作、超预算分别计数。"
+      }
+    ]
+  },
+  {
+    "title": "AgentDojo",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2406.13352",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 19,
+        "focus": "把评测当作权限和数据来源的回归测试。重点读任务成功、无授权动作拦截与防护对正常任务的副作用。"
+      }
+    ]
+  },
+  {
+    "title": "Effective Harnesses for Long-Running Agents",
+    "year": 2025,
+    "source": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+    "roles": [
+      {
+        "track": "agent",
+        "rank": 20,
+        "focus": "Anthropic 的工程案例。看跨会话工作日志、进度文件和端到端验证，联系恢复、交接和任务漂移。"
+      }
+    ]
+  },
+  {
+    "title": "Search-R1",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2503.09516",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 4,
+        "focus": "顺着搜索请求、工具观测和最终答案读训练采样及信息遮罩。比较无搜索、提示调用与训练后搜索的评测。"
+      }
+    ]
+  },
+  {
+    "title": "Agent Lightning v1.0（Towards Harnessed Agentic RL）",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2608.17528",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 5,
+        "focus": "重点读现有 agent harness 如何产生 trace、如何送训练和编码任务怎么验收。区分可复现的配置与作者在特定基准的结果。"
+      }
+    ]
+  },
+  {
+    "title": "Planning and Acting in Partially Observable Stochastic Domains",
+    "year": 1998,
+    "source": "https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 6,
+        "focus": "用 POMDP 为 Agent 画 state、observation、action 和 belief。解释模型上下文为何只观察到部分环境状态。"
+      }
+    ]
+  },
+  {
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "year": 2015,
+    "source": "https://arxiv.org/abs/1506.02438",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 7,
+        "focus": "推 GAE 中 TD 残差、γ 和 λ，理解信用分配里的偏差方差权衡。和 GRPO 不训练 value critic 的设置对比。"
+      }
+    ]
+  },
+  {
+    "title": "ToolRL",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2504.13958",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 10,
+        "focus": "重点看工具调用的结构、正确性与奖励设计，用重复调用或参数近似正确的轨迹检查奖励遗漏。"
+      }
+    ]
+  },
+  {
+    "title": "AgentGym",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2406.04151",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 11,
+        "focus": "看跨环境的统一交互格式和自主探索训练。重点看可复现实验对环境、初始状态和评测任务的要求。"
+      }
+    ]
+  },
+  {
+    "title": "WebShop",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2207.01206",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 12,
+        "focus": "读网页交互、任务指令和以目标商品为中心的验收，关注组合条件与语言重写泛化。"
+      }
+    ]
+  },
+  {
+    "title": "WebRL（Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning）",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2411.02337",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 13,
+        "focus": "看从失败任务生成课程和有效探索，检查难度分布、任务质量与评估污染。"
+      }
+    ]
+  },
+  {
+    "title": "SWE-RL（Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution）",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2502.18449",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 14,
+        "focus": "读如何用软件演化信号构造训练和奖励。区分代理奖励、开源任务历史与可执行测试的证据强度。"
+      }
+    ]
+  },
+  {
+    "title": "AReaL（A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning）",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2505.24298",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 17,
+        "focus": "重点看异步生成、样本陈旧度与吞吐对照。联系工具等待长尾和在线策略同步，区分系统收益与能力收益。"
+      },
+      {
+        "track": "infra",
+        "rank": 19,
+        "focus": "研究异步 rollout 与训练如何重叠、限制样本陈旧、恢复故障。对照原始计算预算下的训练质量和系统吞吐。"
+      }
+    ]
+  },
+  {
+    "title": "PivotRL",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2603.21383",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 18,
+        "focus": "精读从中途状态选择 pivot、局部再采样和算力分配。关注环境能否恢复、节点选择如何改变有效训练信号。"
+      }
+    ]
+  },
+  {
+    "title": "AsyncWebRL（Efficient Asynchronous Reinforcement Learning for Multi-Step Visual Web Agents）",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2606.05597",
+    "roles": [
+      {
+        "track": "agentic-rl",
+        "rank": 20,
+        "focus": "关注视觉网页任务中环境交互和模型采样的并行方式，检查速度测量条件，并跟同步方案对比样本效率。"
+      }
+    ]
+  },
+  {
+    "title": "Physically Based Shading at Disney",
+    "year": 2012,
+    "source": "https://media.disneyanimation.com/uploads/production/publication_asset/48/asset/s2012_pbs_disney_brdf_notes_v3.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 1,
+        "focus": "把 metallic、roughness、specular、sheen 等参数对应到画面与艺术意图。对照实测材质和 Disney 的简化假设，做一个材质球表格。"
+      }
+    ]
+  },
+  {
+    "title": "Real Shading in Unreal Engine 4",
+    "year": 2013,
+    "source": "https://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 2,
+        "focus": "精读材质参数化、IBL、split-sum 和材质分层的工程取舍。练习解释为什么同一材质换灯光环境后表现会变。"
+      },
+      {
+        "track": "graphics",
+        "rank": 3,
+        "focus": "实现者重点读 GGX、几何遮蔽、Fresnel、环境光预滤波及 BRDF LUT。用积分近似解释 split-sum 误差。"
+      }
+    ]
+  },
+  {
+    "title": "Geometric Skinning with Approximate Dual Quaternion Blending",
+    "year": 2008,
+    "source": "https://users.cs.utah.edu/~ladislav/kavan08geometric/kavan08geometric.html",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 3,
+        "focus": "对照线性混合蒙皮的关节扭转变细现象、双四元数混合的形变质量及额外开销。准备一段前臂扭转 Demo。"
+      }
+    ]
+  },
+  {
+    "title": "Retargetting Motion to New Characters",
+    "year": 1998,
+    "source": "https://research.cs.wisc.edu/graphics/Papers/Gleicher/California/retarget-preprint.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 4,
+        "focus": "看改变角色体型后怎样保持接触点、动作节奏和整体约束。联系骨链映射、比例偏移、脚底滑动及解算顺序。"
+      }
+    ]
+  },
+  {
+    "title": "USD Introduction and Overview（Pixar SIGGRAPH 技术讲义）",
+    "year": 2019,
+    "source": "https://graphics.pixar.com/usd/files/Siggraph2019_USD%20Introduction%20and%20Overview.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 5,
+        "focus": "精读 layer、reference、variant 和组合。做一个资产基底加布景与材质覆盖，能说明 DCC 往返时的命名、路径与复用。"
+      }
+    ]
+  },
+  {
+    "title": "Surface Gradient–Based Bump Mapping Framework",
+    "year": 2020,
+    "source": "https://jcgt.org/published/0009/03/04/",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 6,
+        "focus": "从表面梯度和法线空间读起，重点看材质法线叠加与三平面映射。用双层凹凸或 UV 接缝回答实际 Shader 问题。"
+      }
+    ]
+  },
+  {
+    "title": "FABRIK",
+    "year": 2011,
+    "source": "https://andreasaristidou.com/FABRIK",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 7,
+        "focus": "按节点做前向和后向两次链段调整。验证不可达目标、约束、迭代数与收敛容差，联系脚锁与手部接触。"
+      }
+    ]
+  },
+  {
+    "title": "Bounded Biharmonic Weights for Real-Time Deformation",
+    "year": 2011,
+    "source": "https://homes.cs.washington.edu/~jovan/papers/jacobson-2011-bbw.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 8,
+        "focus": "看自动求权重、控制柄与界限约束怎样提供局部而平滑的变形。用传统刷权重的资产对比异常拓扑和耗时。"
+      }
+    ]
+  },
+  {
+    "title": "Learned Motion Matching",
+    "year": 2020,
+    "source": "https://www.ubisoft.com/en-us/studio/laforge/news/3NWqwcMU9lMfumgfPAEfka/learned-motion-matching",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 9,
+        "focus": "先理解 Motion Matching 的特征检索，再看如何用学习出来的组件减少运行时存储。关注输入轨迹、转向响应与动作接缝。"
+      }
+    ]
+  },
+  {
+    "title": "Instant Field-Aligned Meshes",
+    "year": 2015,
+    "source": "https://rgl.epfl.ch/publications/Jakob2015Instant",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 10,
+        "focus": "读方向场、位置场与重拓扑流程。做高模转低模案例，检查硬边、面流、UV 和自动结果何时需要艺术家修正。"
+      }
+    ]
+  },
+  {
+    "title": "Procedural Modeling of Buildings",
+    "year": 2006,
+    "source": "https://www.research-collection.ethz.ch/entities/publication/18a16588-eec5-457f-801e-12447fa9b763",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 11,
+        "focus": "精读 shape grammar、分割规则与可控变化。把层高、立面、门窗写成暴露给美术的参数，验证碰撞和可复现性。"
+      }
+    ]
+  },
+  {
+    "title": "Rendering Countless Blades of Waving Grass（GPU Gems 工程章节）",
+    "year": 2004,
+    "source": "https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 12,
+        "focus": "看草片建模、顶点风场、实例变化和性能。扩展到面经的交互草地时，自己设计压伏方向、强度和时间衰减数据。"
+      }
+    ]
+  },
+  {
+    "title": "Position Based Dynamics",
+    "year": 2007,
+    "source": "https://matthias-research.github.io/pages/publications/posBasedDyn.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 13,
+        "focus": "读位置预测、约束投影与速度更新。以布料、绳子或头发说明迭代数、刚度和帧率为什么会互相影响。"
+      }
+    ]
+  },
+  {
+    "title": "XPBD（Position-Based Simulation of Compliant Constrained Dynamics）",
+    "year": 2016,
+    "source": "https://mmacklin.com/xpbd.pdf",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 14,
+        "focus": "精读 compliance 与累积约束乘子。做时间步大小和迭代数对照，说明参数在不同运行预算下的可控性。"
+      }
+    ]
+  },
+  {
+    "title": "An Artist Friendly Hair Shading System",
+    "year": 2010,
+    "source": "https://disneyanimation.com/publications/an-artist-friendly-hair-shading-system/",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 15,
+        "focus": "关注把头发散射改成艺术家可预期的颜色与高光参数。能解释反馈回路和美术控制的成本。"
+      }
+    ]
+  },
+  {
+    "title": "A Programmable System for Artistic Volumetric Lighting",
+    "year": 2011,
+    "source": "https://studios.disneyresearch.com/2011/08/07/a-programmable-system-for-artistic-volumetric-lighting/",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 16,
+        "focus": "看如何把体积光的建模与着色控制拆开。适用于讨论烟雾、云和体积灯光的可控参数与制作管线。"
+      }
+    ]
+  },
+  {
+    "title": "Practical Realtime Strategies for Accurate Indirect Occlusion（Activision 技术报告）",
+    "year": 2016,
+    "source": "https://research.activision.com/publications/archives/atvi-tr-16-01practical-realtime-strategies-for-accurate-indirect-occlusion",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 17,
+        "focus": "重点看 AO 的视觉用途、时间稳定性和遮挡半径。联系腾讯光子面经，讲清 AO 与真实反弹光各对画面贡献什么。"
+      },
+      {
+        "track": "graphics",
+        "rank": 11,
+        "focus": "精读 GTAO 的地平线积分和屏幕空间限制。比较 SSAO、GTAO 的采样、稳定性和不可见几何漏遮挡。"
+      }
+    ]
+  },
+  {
+    "title": "A Material Point Method for Snow Simulation",
+    "year": 2013,
+    "source": "https://www.disneyanimation.com/publications/a-material-point-method-for-snow-simulation/",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 18,
+        "focus": "读雪的塑性和物质迁移如何建模。用于区分高保真雪模拟和游戏里用 Render Texture 做脚印交互的作品目标。"
+      }
+    ]
+  },
+  {
+    "title": "A Non-Photorealistic Lighting Model for Automatic Technical Illustration",
+    "year": 1998,
+    "source": "https://doi.org/10.1145/280814.280950",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 19,
+        "focus": "看冷暖色、亮度与轮廓如何组织。用一个 NPR Shader 作品解释美术可调参数、光照与描边如何分开。"
+      }
+    ]
+  },
+  {
+    "title": "TEXTure（Text-Guided Texturing of 3D Shapes）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2302.01721",
+    "roles": [
+      {
+        "track": "tech-art",
+        "rank": 20,
+        "focus": "对照 AI 技术美术岗，读文本引导、多角度生成与纹理回投。重点检查跨面接缝、几何遮挡、美术可修改性和验收。"
+      }
+    ]
+  },
+  {
+    "title": "A Parallel Algorithm for Polygon Rasterization",
+    "year": 1988,
+    "source": "https://doi.org/10.1145/54852.378457",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 1,
+        "focus": "手推 edge function 的覆盖判断与增量更新，再连到重心插值、深度测试和 GPU 并行。用共享边界检验像素归属。"
+      }
+    ]
+  },
+  {
+    "title": "The Rendering Equation",
+    "year": 1986,
+    "source": "https://doi.org/10.1145/15886.15902",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 2,
+        "focus": "推导出射光由自发光和反射入射光构成。区分可见性、BRDF、直接光与间接光，再解释为什么可用路径追踪估计。"
+      }
+    ]
+  },
+  {
+    "title": "Rendering Antialiased Shadows with Depth Maps",
+    "year": 1987,
+    "source": "https://doi.org/10.1145/37402.37435",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 4,
+        "focus": "以 PCF 为核心。说明过滤多个深度比较结果与过滤深度值的差异，检查 bias、锯齿和过滤核的开销。"
+      }
+    ]
+  },
+  {
+    "title": "Clustered Deferred and Forward Shading",
+    "year": 2012,
+    "source": "https://www.cse.chalmers.se/~uffe/clustered_shading_preprint.pdf",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 6,
+        "focus": "看时空视锥的 cluster 怎样筛灯。沿 G-buffer 与 forward 两条路径比较灯光列表、透明物体、MSAA 和带宽。"
+      }
+    ]
+  },
+  {
+    "title": "Casting Curved Shadows on Curved Surfaces",
+    "year": 1978,
+    "source": "https://doi.org/10.1145/965139.807402",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 7,
+        "focus": "从光源视角生成深度图，再做深度比较。画矩阵转换和投影区域，以阴影 acne 与 peter-panning 解释偏置取舍。"
+      }
+    ]
+  },
+  {
+    "title": "Microfacet Models for Refraction through Rough Surfaces",
+    "year": 2007,
+    "source": "https://www.graphics.cornell.edu/~bjw/microfacetbsdf.pdf",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 8,
+        "focus": "读微表面法线分布和粗糙表面折射。实现时重点看采样 PDF、折射半程向量与 Jacobian。"
+      }
+    ]
+  },
+  {
+    "title": "Optimally Combining Sampling Techniques for Monte Carlo Rendering",
+    "year": 1995,
+    "source": "https://lightfield.stanford.edu/papers/combine/",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 9,
+        "focus": "自己推导 balance heuristic，配合光源采样和 BSDF 采样的例子看方差。读 PDF 的一致性和权重条件。"
+      }
+    ]
+  },
+  {
+    "title": "A Survey of Temporal Antialiasing Techniques",
+    "year": 2020,
+    "source": "https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.14018",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 10,
+        "focus": "重点读 jitter、运动矢量、历史重投影和 history rejection。用遮挡显现、细线和透明粒子分析拖影。"
+      }
+    ]
+  },
+  {
+    "title": "GPU-Driven Rendering Pipelines（SIGGRAPH 技术报告）",
+    "year": 2015,
+    "source": "https://www.advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 12,
+        "focus": "沿实例批处理、GPU 剔除和 indirect draw 阅读。关注 CPU 提交节省、GPU 同步、可见性与批次边界。"
+      }
+    ]
+  },
+  {
+    "title": "Nanite: A Deep Dive（Epic SIGGRAPH 技术报告）",
+    "year": 2021,
+    "source": "https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 13,
+        "focus": "重点看 cluster hierarchy、LOD 选择、流送与软／硬光栅路径。检查它如何改变高模资产预算和可见性成本。"
+      }
+    ]
+  },
+  {
+    "title": "Lumen: Real-Time Global Illumination in Unreal Engine 5（Epic SIGGRAPH 技术报告）",
+    "year": 2022,
+    "source": "https://advances.realtimerendering.com/s2022/SIGGRAPH2022-Advances-Lumen-Wright%20et%20al.pdf",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 14,
+        "focus": "读 screen traces、surface cache 与追踪路径，分析场景几何、动态 GI 质量及卡型带来的成本。"
+      }
+    ]
+  },
+  {
+    "title": "Maximizing Parallelism in the Construction of BVHs, Octrees, and k-d Trees",
+    "year": 2012,
+    "source": "https://research.nvidia.com/publication/2012-06_maximizing-parallelism-construction-bvhs-octrees-and-k-d-trees",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 15,
+        "focus": "看 Morton code 排序和并行层级构建。比较构建时间、遍历质量和动态场景更新，区分 LBVH 与 SAH 优化目标。"
+      }
+    ]
+  },
+  {
+    "title": "Spatiotemporal Reservoir Resampling for Real-Time Ray Tracing with Dynamic Direct Lighting",
+    "year": 2020,
+    "source": "https://wojtek.cs.dartmouth.edu/publications/bitterli20spatiotemporal.html",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 16,
+        "focus": "推一步 reservoir 更新，读时空复用和可见性。比较候选数、重复样本、偏差及最终去噪。"
+      }
+    ]
+  },
+  {
+    "title": "Spatiotemporal Variance-Guided Filtering（SVGF）",
+    "year": 2017,
+    "source": "https://research.nvidia.com/labs/rtr/publication/schied2017spatiotemporal/",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 17,
+        "focus": "读时间积累、亮度方差和引导滤波。准备说明法线、深度、反照率等辅助信息如何避免模糊边界。"
+      }
+    ]
+  },
+  {
+    "title": "Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields（DDGI）",
+    "year": 2019,
+    "source": "https://jcgt.org/published/0008/02/01/",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 18,
+        "focus": "了解探针布局、光照和可见性更新、插值及漏光。与 Lumen 比较更新开销和场景假设。"
+      }
+    ]
+  },
+  {
+    "title": "2D Gaussian Splatting for Geometrically Accurate Radiance Fields",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2403.17888",
+    "roles": [
+      {
+        "track": "graphics",
+        "rank": 20,
+        "focus": "重点看平面 surfel、射线交点、法线一致性与深度相关正则。区分几何质量和图像 PSNR，以米哈游 2DGS／3DGS 近岗为例。"
+      }
+    ]
+  },
+  {
+    "title": "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2104.04473",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 1,
+        "focus": "手画 TP、PP、DP 组合，标矩阵切分、通信发生位置和同步边界。读 microbatch、interleaving 和流水线 bubble。"
+      }
+    ]
+  },
+  {
+    "title": "ZeRO（Memory Optimizations Toward Training Trillion Parameter Models）",
+    "year": 2019,
+    "source": "https://arxiv.org/abs/1910.02054",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 2,
+        "focus": "算每阶段的优化器状态、梯度和权重占用。说明 all-gather／reduce-scatter 的额外通信，以及各并行策略能否叠加。"
+      }
+    ]
+  },
+  {
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2309.06180",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 3,
+        "focus": "读逻辑页、物理页、block table 与复制共享，手算 KV 容量和尾块浪费。理解它为什么改变可容纳的 batch。"
+      }
+    ]
+  },
+  {
+    "title": "DistServe",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2401.09670",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 5,
+        "focus": "读 prefill／decode 的 SLO、分离部署、并行度和 KV 传输成本。解释何时排队收益会被异构放置或通信抵消。"
+      }
+    ]
+  },
+  {
+    "title": "Orca（A Distributed Serving System for Transformer-Based Generative Models）",
+    "year": 2022,
+    "source": "https://www.usenix.org/conference/osdi22/presentation/yu",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 6,
+        "focus": "读 iteration-level scheduling 和 selective batching。用完成长度不同的请求画连续批处理，比较固定批与动态调度。"
+      }
+    ]
+  },
+  {
+    "title": "SGLang",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2312.07104",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 7,
+        "focus": "精读 RadixAttention 与前缀复用，考虑 eviction、共享前缀组织和工具多轮。把编程接口与服务端优化分别解释。"
+      }
+    ]
+  },
+  {
+    "title": "Sarathi-Serve",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2403.02310",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 8,
+        "focus": "读 chunked prefill 与 decode 共批时的时延权衡。比较队头阻塞、prefill 完成时间和 goodput。"
+      }
+    ]
+  },
+  {
+    "title": "PyTorch FSDP",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2304.11277",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 9,
+        "focus": "画参数分片、按需 gather、反向 reduce-scatter 和重分片。在面试里说明 wrap 粒度怎样改变 peak memory、通信次数和 overlap。"
+      }
+    ]
+  },
+  {
+    "title": "DeepSpeed-MoE",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2201.05596",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 10,
+        "focus": "读专家并行、层次化通信及 MoE 服务。算 dispatch／combine 需要搬的数据量，区分专家负载和激活参数。"
+      }
+    ]
+  },
+  {
+    "title": "Ring Attention with Blockwise Transformers",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2310.01889",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 11,
+        "focus": "沿环上传输 K/V 分片并做 online softmax 合并。验证 causal mask、跨 Rank 通算重叠和长序列扩展的条件。"
+      }
+    ]
+  },
+  {
+    "title": "Mooncake",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2407.00079",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 12,
+        "focus": "重点看 KVCache-centric 分离式架构、远端缓存和调度决策。对照共享缓存收益、网络流量、页面命中与请求调度。"
+      }
+    ]
+  },
+  {
+    "title": "AWQ（Activation-aware Weight Quantization）",
+    "year": 2023,
+    "source": "https://arxiv.org/abs/2306.00978",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 13,
+        "focus": "理解激活感知 scaling、权重量化及部署算子。对照权重占用和速度，关注不同硬件、批量和精度评测的变化。"
+      }
+    ]
+  },
+  {
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "year": 2022,
+    "source": "https://arxiv.org/abs/2211.17192",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 14,
+        "focus": "推草稿提案、目标模型验证和拒绝采样。明白接受率高仍可能降低系统吞吐的前提。"
+      }
+    ]
+  },
+  {
+    "title": "DSpark",
+    "year": 2026,
+    "source": "https://arxiv.org/abs/2607.05147",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 15,
+        "focus": "重点看并行草稿、轻量顺序依赖和按负载调验证长度。按接受长度、单请求 token/s 与总吞吐分别评价。"
+      }
+    ]
+  },
+  {
+    "title": "PyTorch 2（Dynamo 与 Inductor）",
+    "year": 2024,
+    "source": "https://docs.pytorch.org/assets/pytorch2-2.pdf",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 16,
+        "focus": "精读 FX 图捕获、guard、graph break 和后端降低。联系动态输入触发重编译、算子融合和回归测试。"
+      }
+    ]
+  },
+  {
+    "title": "Ray（A Distributed Framework for Emerging AI Applications）",
+    "year": 2018,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/moritz",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 18,
+        "focus": "读 task／actor、对象存储和调度。对照训练、rollout 和评测编排，思考背压、故障重试与数据局部性。"
+      }
+    ]
+  },
+  {
+    "title": "Pollux（Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning）",
+    "year": 2021,
+    "source": "https://www.usenix.org/conference/osdi21/presentation/qiao",
+    "roles": [
+      {
+        "track": "infra",
+        "rank": 20,
+        "focus": "读系统吞吐与训练统计效率共同决定的 goodput。用弹性 GPU 配额和 batch 调整讨论资源分配。"
+      }
+    ]
+  },
+  {
+    "title": "Roofline",
+    "year": 2009,
+    "source": "https://escholarship.org/uc/item/5tz795vq",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 1,
+        "focus": "以 FLOPs／byte 和带宽画理论上限。说明 GPU 内核当前所处瓶颈，区分 DRAM 下界与实际访存路径。"
+      }
+    ]
+  },
+  {
+    "title": "Anatomy of High-Performance Matrix Multiplication",
+    "year": 2008,
+    "source": "https://doi.org/10.1145/1356052.1356053",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 2,
+        "focus": "沿 packing、cache blocking、microkernel 的层次读。把 CPU 数据复用思路移到 GPU，比较 shared memory、寄存器及尾块。"
+      }
+    ]
+  },
+  {
+    "title": "Triton（An Intermediate Language and Compiler for Tiled Neural Network Computations）",
+    "year": 2019,
+    "source": "https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 3,
+        "focus": "读 tiled program 表示、布局和编译器优化。动手做 fused softmax 或 GEMM，解释 program tile 与传统线程级编程的对应。"
+      }
+    ]
+  },
+  {
+    "title": "Scientific Benchmarking of Parallel Computing Systems",
+    "year": 2015,
+    "source": "https://spcl.inf.ethz.ch/Publications/index.php?pub=222",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 4,
+        "focus": "读变异来源、基线选择和统计报告。固定硬件、精度、shape、预热和计时边界，再比较分布和显著性。"
+      }
+    ]
+  },
+  {
+    "title": "Bandwidth Optimal All-Reduce Algorithms for Clusters of Workstations",
+    "year": 2009,
+    "source": "https://www.sciencedirect.com/science/article/pii/S0743731508001767",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 5,
+        "focus": "画 reduce-scatter 与 all-gather 两段，推每 Rank 数据量。对比大消息带宽最优与小消息延迟、拓扑的影响。"
+      }
+    ]
+  },
+  {
+    "title": "Prefix Sums and Their Applications（CMU 技术报告）",
+    "year": 1990,
+    "source": "https://www.cs.cmu.edu/~scandal/papers/CMU-CS-90-190.html",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 6,
+        "focus": "精读上扫和下扫，分析 work、depth 与异构块级拼接。区分 inclusive／exclusive，处理任意长度和数值边界。"
+      }
+    ]
+  },
+  {
+    "title": "Optimizing Parallel Reduction in CUDA（NVIDIA 技术讲义）",
+    "year": 2007,
+    "source": "https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 7,
+        "focus": "沿迭代版本理解分支、访存合并、bank conflict 与展开。把历史硬件优化方法放在现代 GPU 上用 profiler 复查。"
+      }
+    ]
+  },
+  {
+    "title": "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking",
+    "year": 2018,
+    "source": "https://arxiv.org/abs/1804.06826",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 8,
+        "focus": "读用微基准反推 cache、带宽和指令延迟的方法。理解测得的是指定架构条件，迁到新卡要重新量。"
+      }
+    ]
+  },
+  {
+    "title": "CUTLASS: Fast Linear Algebra in CUDA C++（NVIDIA 工程报告）",
+    "year": 2017,
+    "source": "https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 9,
+        "focus": "看 threadblock、warp、thread 的层次化 GEMM，理解流水和布局如何复用数据。把示例接回 cuBLAS 对照。"
+      }
+    ]
+  },
+  {
+    "title": "I/O Complexity（Red–Blue Pebble Game）",
+    "year": 1981,
+    "source": "https://doi.org/10.1145/800076.802486",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 10,
+        "focus": "理解小容量快存储与慢存储间的数据搬移下界。用朴素矩阵乘和分块解释算法时间和 I/O 复杂度的区别。"
+      }
+    ]
+  },
+  {
+    "title": "FlashAttention-3",
+    "year": 2024,
+    "source": "https://arxiv.org/abs/2407.08608",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 11,
+        "focus": "深入 Hopper 的异步数据搬移、Tensor Core 计算重叠及低精度误差。给出和 FlashAttention-2 做同条件对照的方法。"
+      }
+    ]
+  },
+  {
+    "title": "FlashInfer",
+    "year": 2025,
+    "source": "https://arxiv.org/abs/2501.01005",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 12,
+        "focus": "读不同 KV 布局、可组合 attention 内核、JIT 与调度。用 prefill、decode、长短混合比较形状变化如何改变内核选型。"
+      }
+    ]
+  },
+  {
+    "title": "MLIR（A Compiler Infrastructure for the End of Moore’s Law）",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2002.11054",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 13,
+        "focus": "顺着 dialect、分层 lowering、重写和跨层优化读。用一个 linalg → vector → LLVM 路径说明何时保留高层语义。"
+      }
+    ]
+  },
+  {
+    "title": "Halide",
+    "year": 2013,
+    "source": "https://dspace.mit.edu/entities/publication/a1eb8c3a-91fe-40d7-978d-16b31cf11178",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 14,
+        "focus": "精读算法与 schedule 分离、tile、recompute 与 locality。用两个存储和融合策略实现同一图像算子作对照。"
+      }
+    ]
+  },
+  {
+    "title": "TVM",
+    "year": 2018,
+    "source": "https://arxiv.org/abs/1802.04799",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 15,
+        "focus": "读计算图到张量算子的分层优化和目标硬件适配。看 memory reuse、Tensorization 与搜索如何落到可生成的 kernel。"
+      }
+    ]
+  },
+  {
+    "title": "Ansor",
+    "year": 2020,
+    "source": "https://arxiv.org/abs/2006.06762",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 16,
+        "focus": "重点看程序空间、代价模型与测量驱动搜索，解释性能可迁移与调参成本之间的关系。"
+      }
+    ]
+  },
+  {
+    "title": "LLVM: A Compilation Framework for Lifelong Program Analysis & Transformation",
+    "year": 2003,
+    "source": "https://llvm.org/pubs/2003-09-30-LifelongOptimizationTR.html",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 17,
+        "focus": "读 SSA IR、优化阶段和端到端编译框架。做一个最小 lowering 或 pass，验证 IR、机器码和性能是否一起改进。"
+      }
+    ]
+  },
+  {
+    "title": "Optimization of Collective Communication Operations in MPICH",
+    "year": 2005,
+    "source": "https://journals.sagepub.com/doi/10.1177/1094342005051521",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 18,
+        "focus": "读按消息尺寸、进程数来选集体通信算法。连接 NCCL 面经里的 ring、tree、节点内外拓扑与重叠验证。"
+      }
+    ]
+  },
+  {
+    "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+    "year": 1991,
+    "source": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 19,
+        "focus": "精读舍入、ulp、误差传播和非结合性。用于解释并行归约结果为何不完全一致，以及容差怎么设。"
+      }
+    ]
+  },
+  {
+    "title": "Accelerating Sparse Deep Neural Networks",
+    "year": 2021,
+    "source": "https://arxiv.org/abs/2104.08378",
+    "roles": [
+      {
+        "track": "hpc",
+        "rank": 20,
+        "focus": "看 2:4 结构稀疏如何满足硬件与布局，区分算子理论峰值和端到端吞吐，测试压缩、重排和精度成本。"
+      }
+    ]
+  }
+]

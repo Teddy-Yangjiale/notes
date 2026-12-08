@@ -22,6 +22,14 @@ export interface Series {
 
 export const SERIES: Series[] = [
   {
+    id: 'papers',
+    title: '论文精读',
+    badge: 'PAPERS',
+    description: '沿原文的图表和实验，读懂一篇论文解决了什么、怎样验证、哪些条件会改变结论。按九个方向选读。',
+    color: 'plum',
+    weight: 11,
+  },
+  {
     id: 'cs328',
     title: 'CS328 · 分布式与云计算',
     badge: 'CS328',

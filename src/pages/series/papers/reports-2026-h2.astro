@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { notesInSeries, withBase } from '../../../lib/notes';
+const reports = (await notesInSeries('papers')).filter(n => n.data.paperTrack === 'reports' &&
+  n.data.paperPublished && n.data.paperPublished.toISOString().slice(0, 10) >= '2026-07-01' &&
+  n.data.paperPublished.toISOString().slice(0, 10) <= '2026-12-08')
+  .sort((a, b) => b.data.paperPublished!.getTime() - a.data.paperPublished!.getTime());
+---
+<BaseLayout title="2026 年下半年基座模型技术报告 · 论文精读" description="截至 12 月 8 日，沿作者报告对照长上下文、多模态、基座评测与服务成本。">
+  <section class="wrap">
+    <a href={withBase('/series/papers/reports/')}>← 基座模型技术报告</a>
+    <h1>2026 年下半年基座模型技术报告</h1>
+    <p>收录窗口为 7 月 1 日至 12 月 8 日。每篇标出原报告的日期；同一系列新发的权重、服务接口与原论文可能有不同的时间。</p>
+    <p><a href="#reports">按日期选读 {reports.length} 篇精读 ↓</a></p>
+    <h2>这半年，模型怎样处理越来越长的输入？</h2>
+    <p>先想象把一本手册交给模型，再连续问几个问题。上半年的 DeepSeek-V4 把较远的内容压缩成条目，让查询有选择地读取。八月的 Qwen3.8-Next 考察另一种组合：一部分历史进入固定大小的状态，需要时再以稀疏注意力读取具体位置。九月的 DeepSeek-V4.1-Flash 继续问，若多层会查看相似证据，能否让它们共用全局缓存和候选位置？粗粒度摘要、固定容量状态和共用缓存保留的信息不同，长文里一条只出现一次的证据正好可以检验这些取舍。
+      <a href="https://arxiv.org/abs/2606.19348">V4 报告</a> · <a href="https://arxiv.org/abs/2608.30320">Qwen3.8-Next 报告</a> · <a href="https://arxiv.org/abs/2609.19969">V4.1-Flash 报告</a>
+    </p>
+    <p>比较这些方案时，可以把同一段实验拆成四个读数：第一次读完提示前的等待、生成每个新词的时间、保留旧前缀的字节数、跨过很长距离还能不能答对。V4.1 报告中的 890 字节对应每个旧 token 的全局 KV；恢复旧对话时还涉及局部窗口重放。一次算术节省无法直接推出整套服务在多用户并发下同等提速。<a href="https://arxiv.org/pdf/2609.19969v1#page=20">缓存恢复实验与实现条件</a></p>
+    <p>七月的 Kimi K3 把另一项选择摆到眼前：从文本的哪个位置取信息、从网络的哪一层取表示、给一个词分配哪几个专家，是三种不同的问题。它的“约 2.5 倍”效益来自在同一验证损失处读取两条预训练算力拟合线。十二月的 MiniMax MSA2 则研究 M4 的一个具体环节，提前两层预测要读的历史块，让传输与已有计算重叠。可以拿同一本手册测两个问题：是否找对了证据，找到之后等数据搬回究竟花了多久。<a href="https://arxiv.org/abs/2607.24653">Kimi K3 图 2、图 7</a> · <a href="https://arxiv.org/abs/2612.07395">MSA2 图 4、图 10</a></p>
+    <h2>怎样判断改进发生在基座还是训练的后半段？</h2>
+    <p>固定评测题和提示，看预训练基座的结果，再看指令微调、强化学习或更长推理预算怎样改变成绩。十一月底 Ai2 的 Olmicro 报告提供了小模型的不同预训练检查点和后训练实验，可以追问同一任务的提升发生在哪个阶段。大模型和小模型在这里回答的是同一个实验问题。<a href="https://allenai.org/papers/olmicro">Olmicro 作者报告</a></p>
+    <p>十月的 Nvidia Nemotron 3.5 Super 给出了一个可以沿训练阶段追踪的例子。经过针对软件工程的训练后，模型远距离找证据的能力下降。团队再用 90 亿 token 做百万上下文恢复训练，RULER-1M 的分数从 33.5 回到 81.0。对于使用者，“能接收这么长的输入”和“仍然会使用很远处的信息”因此要分开验证。<a href="https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/">NVIDIA 团队的训练阶段与评测</a></p>
+    <h2>模型能听懂现场，用户多久才能听到回答？</h2>
+    <p>九月的 Qwen3.8-Omni 给出了可以分开测的三个环节。空间音频表示保留左右声源线索，工具系统可按需回查视频片段，流式语音系统决定何时送回首个音频块。报告表 9 中，纯音频输入等待首块约一秒；开始输出后，生成一秒音频只需约 0.153 秒。把历史压缩成摘要可能有利于及时回应，而要指出画面中哪一秒发生了什么，仍得验证原始证据能否找回。<a href="https://arxiv.org/pdf/2609.25611v1#page=16">Qwen3.8-Omni 实时评测</a></p>
+    <h2>闭源版本披露了哪些能复核的实验？</h2>
+    <p>十月的 Gemini 4 Argon 模型卡将长上下文能力放到图搜索与工具任务中衡量；十一月的 GPT-6.2 in ChatGPT 系统卡则把错误率按“每份回答”和“每条陈述”分别计算。一份回答写得更长，含有至少一个错误的机会也会变化，即使每条陈述的错误率降低了。阅读这些材料时，先记测试对象、任务、分母和预算，再决定结果能回答什么。<a href="https://deepmind.google/models/model-cards/gemini-4-argon/">DeepMind 模型卡</a> · <a href="https://deploymentsafety.openai.com/gpt-6-2-chatgpt">OpenAI 部署系统卡</a></p>
+    <h2 id="reports">按原始材料的日期查看精读</h2>
+    <ul>{reports.map(n => <li><time>{n.data.paperPublished!.toISOString().slice(0,10)}</time>
+      <h3><a href={withBase(`/${n.id}/`)}>{n.data.title}</a></h3><p>{n.data.summary}</p></li>)}</ul>
+    <h2>看版本名时，还要核对什么？</h2>
+    <p>DeepSeek 在 11 月 13 日的官方更新讲的是搜索、文件输入和 URL 阅读等应用接口。GLM-5.3 的作者模型卡则给出使用方式和团队评测。前者可以帮助理解产品行为，后者可以核实该版本披露的能力；涉及预训练语料、计算预算或架构比较时，仍需要找到针对该版本的原始证据。<a href="https://api-docs.deepseek.com/updates/">DeepSeek 更新记录</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3 作者模型卡</a></p>
+  </section>
+</BaseLayout>
+<style>
+  section { padding-block:2rem 5rem; max-width:52rem; }
+  h1 { margin:1.3rem 0 1rem; }
+  h2 { margin:2rem 0 .7rem; }
+  p { margin:.7rem 0; line-height:1.85; }
+  ul { list-style:none; padding:0; }
+  li { border-top:1px solid var(--rule); padding:1rem 0; }
+  time { color:var(--ink-soft); font-size:.85rem; }
+  h3 { margin:.4rem 0; }
+</style>

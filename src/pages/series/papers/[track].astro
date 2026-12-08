@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { notesInSeries, withBase } from '../../../lib/notes';
+import { paperTracks, trackExercises, type PaperTrack } from '../../../lib/paper-tracks';
+import { catalogWithNotes } from '../../../lib/paper-reading';
+
+export async function getStaticPaths() {
+  const notes = await notesInSeries('papers');
+  const catalog = catalogWithNotes(notes);
+  return Object.entries(paperTracks).map(([id, track]) => ({
+    params: { track: id },
+    props: { track, trackId: id, articles: notes.filter(n => n.data.paperTrack === id),
+      selection: catalog.flatMap(paper => paper.roles.filter(role => role.track === id)
+        .map(role => ({ title: paper.title, source: paper.source, role, articleId: paper.article?.id })))
+        .sort((a, b) => a.role.rank - b.role.rank) },
+  }));
+}
+const { track, trackId, articles, selection } = Astro.props;
+const additional = articles.filter(n => !selection.some(p => p.articleId === n.id));
+const periods = ['第一轮精读', '常见考点', '岗位专项'];
+---
+<BaseLayout title={`${track.title} · 论文精读`} description={track.question}>
+  <div class="wrap section">
+    <a href={withBase('/series/papers/')}>← 论文精读</a>
+    <h1>{track.title}</h1>
+    <p>{track.question}</p>
+    {trackId === 'reports' && <p><a href={withBase('/series/papers/reports-2026-h2/')}>2026 年下半年基座模型技术报告 →</a></p>}
+    <p>岗位清单 {selection.length} 项 · 已有独立精读 {selection.filter(p => p.articleId).length} 篇</p>
+    {periods.map((period, i) => <section>
+      <h2>{period}</h2>
+      <ol start={[1,6,13][i]}>{selection.slice([0,5,12][i], [5,12,20][i]).map(p => <li>
+        <h3>{p.articleId ? <a href={withBase(`/${p.articleId}/`)}>{p.title}</a> : p.title}</h3>
+        <p>{p.role.focus}</p>
+        <p><a href={p.source}>查看原文</a>{!p.articleId && ' · 待写精读'}</p>
+      </li>)}</ol>
+    </section>)}
+    <section><h2>读完可以怎样检验理解？</h2><p>{trackExercises[trackId as PaperTrack]}</p></section>
+    {additional.length > 0 && <section><h2>清单之外的精读</h2><ul>{additional.map(n => <li>
+      <h3><a href={withBase(`/${n.id}/`)}>{n.data.title}</a></h3>
+      <p>{n.data.summary}</p>
+    </li>)}</ul></section>}
+  </div>
+</BaseLayout>
+<style>
+  .section { padding-block:2rem 5rem; }
+  h1 { margin:1.2rem 0 .6rem; }
+  ol,ul { margin:1rem 0 2.4rem; }
+  ol { padding-left:2rem; }
+  ul { list-style:none; padding:0; }
+  li { max-width:48rem; border-top:1px solid var(--rule); padding:.85rem 0; }
+  li::marker { color:var(--ink-faint); font-family:var(--font-mono); }
+  li p { margin:.4rem 0; }
+  h2 { font-size:1.25rem; margin-bottom:.5rem; }
+</style>
