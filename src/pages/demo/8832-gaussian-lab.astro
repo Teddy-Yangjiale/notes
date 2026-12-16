@@ -1,0 +1,430 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/notes';
+
+const base = '/internship/8832-gaussian-lab';
+const videoSrc = withBase(`${base}/demo_8832_gaussian_lab.mp4`);
+const posterSrc = withBase(`${base}/11_8832_four_modes_render.png`);
+
+const chapters = [
+  { time: 0.0, clock: '00:00', title: '原片基准与 FP16 断崖', desc: '第 3540 帧 1080p 原片对照 Spark 默认 packed (float16) 2.00 m 条带撕裂' },
+  { time: 9.63, clock: '00:10', title: 'Spark 高精度 FP16→FP32', desc: '同一 WebGL2 引擎一键开启 extSplats，ULP 从 2.00 m 骤降至 0.244 mm' },
+  { time: 19.53, clock: '00:20', title: 'WebGPU Radix：EWA vs RayGS', desc: '显存内 32 位 GPU 基数排序，零重载热切换二维 EWA 与精确 3D 光线求交' },
+  { time: 30.68, clock: '00:31', title: '自由漫游与跨引擎同步', desc: '前移、升高并拖拽转头，中途切换引擎验证双 iframe 6-DoF 姿态零漂移' },
+  { time: 44.32, clock: '00:44', title: '归位与 33 节点弯道巡检', desc: '一键归位 0.00 m 偏移，沿 3528–3560 弯道切帧并与原片比对离轴对齐度' },
+];
+
+const kpis = [
+  { num: '2.00 m → 0.244 mm', label: '坐标精度跃升 8,192×', sub: 'N = -2866 m 处锁定 IEEE-754 f16 ULP 断崖' },
+  { num: '950,059 高斯', label: '同字节四模式受控基准', sub: '58.22 MB SuperSplat PLY，SH3，SHA-256 锁定' },
+  { num: '33.4 → 16.8 ms', label: '实测 P95 帧间隔减半', sub: 'WebGPU 显存内 32 位基数排序，零 CPU 回读' },
+  { num: '11.6–14.4 px', label: '消除对称投影偏心错位', sub: '完整离轴内参矩阵 P，双后端 NDC 深度自适应' },
+];
+---
+
+<BaseLayout
+  title="8832 作品集展示：Gaussian Lab 浏览器端 3DGS 四模式渲染与 FP16 精度实验室"
+  description="固定同一份 58.22 MB 城市道路 3DGS 模型与离轴标定相机，通过双同源 iframe 隔离 Three.js r180/r186，实机对比 Spark WebGL2 (f16/f32) 与 Radix WebGPU (EWA/RayGS)。"
+>
+  <div class="demo-wrap">
+    <section class="hero rise" style="--i:0">
+      <p class="eyebrow">PORTFOLIO DEMO · PORT 8832 · GAUSSIAN LAB (950,059 SPLATS · WEBGPU)</p>
+      <h1>浏览器端 3DGS 四模式受控渲染与 FP16 精度实验室</h1>
+      <p class="subtitle">
+        为了把“上游 3DGS 没训好”和“浏览器解码/投影/排序毁掉细节”彻底拆开，我们在同一份 58.22 MB 压缩模型与同一离轴标定相机下，横向对比 Spark WebGL2（f16/f32）与 Radix WebGPU（EWA/RayGS），从源码到实测一锤定音锁定千米级大坐标 2.00 m 量化断崖。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#demo-video">观看 57 秒实机 WebGPU Demo ↓</a>
+        <a class="btn ghost" href={withBase('/internship-8832/')}>阅读完整技术报告（含源码与推导）→</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>实习专栏全部文章</a>
+      </div>
+    </section>
+
+    <section class="kpi-grid rise" style="--i:1" aria-label="核心量化指标">
+      {kpis.map((k) => (
+        <div class="kpi-card">
+          <div class="kpi-num">{k.num}</div>
+          <div class="kpi-label">{k.label}</div>
+          <div class="kpi-sub">{k.sub}</div>
+        </div>
+      ))}
+    </section>
+
+    <section id="demo-video" class="video-section rise" style="--i:2">
+      <div class="sec-head">
+        <h2>硬件 WebGPU 实机交互 Demo 视频（57 秒完整流程）</h2>
+        <span class="sec-note">点击下方任意章节可直接跳转至对应渲染模式与对比画面</span>
+      </div>
+      <div class="video-shell">
+        <video
+          id="demoPlayer"
+          controls
+          playsinline
+          preload="metadata"
+          poster={posterSrc}
+        >
+          <source src={videoSrc} type="video/mp4" />
+          您的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+      <div class="chapters" role="group" aria-label="视频章节跳转">
+        {chapters.map((c, idx) => (
+          <button type="button" class="chap-btn" data-time={c.time} data-idx={idx}>
+            <span class="chap-clock">{c.clock}</span>
+            <strong>{c.title}</strong>
+            <small>{c.desc}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="story rise" style="--i:3">
+      <div class="sec-head">
+        <h2>一个棘手的线上谜团与三步受控归因解法</h2>
+      </div>
+      <div class="story-grid">
+        <article class="story-card">
+          <span class="tag">痛点</span>
+          <h3>为什么网页里的 3DGS 比离线 CUDA 糊得多？</h3>
+          <ul>
+            <li><strong>条带撕裂谜团</strong>：线上 8827 浏览器的近处黄色减速带每隔一两米就裂成阶梯，但离线 <code>gsplat</code> 渲染图明明是平滑连续的。</li>
+            <li><strong>两代引擎冲突</strong>：Spark 绑定 Three.js <code>r180</code>（WebGL2），Radix 绑定 Three.js <code>r186</code>（WebGPU/TSL），无法装入同一 JS 模块图。</li>
+          </ul>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 1</span>
+          <h3>双同源 iframe 沙箱 + 精确离轴投影</h3>
+          <p>
+            宿主单次流式下载 <strong>58.22 MB</strong> 唯一字节流分发给双同源 <code>iframe</code>，由 Import Map 隔离两代 Three.js；按真实标定内参 <code>K</code> 构造非对称视锥消除 <strong>11.6–14.4 px</strong> 偏心错位，并自动切换 WebGL <code>[-1,1]</code> 与 WebGPU <code>[0,1]</code> 深度约定。
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 2</span>
+          <h3>定位 IEEE-754 float16 2.00 m 量化断崖</h3>
+          <p>
+            解码全量 3,712 个 SuperSplat chunk 证实磁盘步长仅 <strong>2.39–3.56 mm</strong>；罪魁祸首是全局 ENU（<code>N = -2866 m</code>）被 Spark 默认 <code>packedSplats</code> 强转 <code>float16</code>（ULP <strong>2.00 m</strong>），切为 <code>extSplats (f32)</code> 后精度跃升 <strong>8,192×</strong>（<code>0.244 mm</code>），条纹立消。
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 3</span>
+          <h3>WebGPU Radix RayGS + 显存内基数排序</h3>
+          <p>
+            经安全上下文 HTTPS <code>:8443</code> 解锁硬件 WebGPU，在同 <code>iframe</code> 内零重载热切换二维仿射 <code>EWA</code> 与三维精确光线-椭球求交 <code>RayGS</code>，配合 <code>WgpuCompact + WgpuRadixSort</code> 显存内 32 位排序彻底消灭 CPU 回读延迟。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery rise" style="--i:4">
+      <div class="sec-head">
+        <h2>核心架构、底层机理与四模式高清实拍画廊</h2>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/fig01_8832_pipeline_overview.jpg`)} alt="8832 六阶段端到端系统架构图" loading="lazy" />
+          <figcaption>六阶段端到端系统架构：从上游符号链接零拷贝挂载到 WebGL2 / WebGPU 四模式精度归因</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/fig02_8832_core_mechanisms.jpg`)} alt="8832 四大核心渲染与数值机理图" loading="lazy" />
+          <figcaption>四大核心机理：离轴视锥与 ENU SH3、FP16 ULP 断崖、掠射角 EWA vs RayGS、32 位 GPU 基数排序</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/11_8832_four_modes_render.png`)} alt="8832 四模式实拍对比与局部放大" loading="lazy" />
+          <figcaption>同机位第 3540 帧四模式实拍与前景标线局部放大：Spark packed(f16) 撕裂 vs f32 / Radix RayGS 锐利收敛</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/g1_00_geometry_and_precision.png`)} alt="g1_00 ENU 轨迹、量化步长断崖与训练收敛三联图" loading="lazy" />
+          <figcaption>实盘量化三联图：33 节点精选弯道、4 个数量级的量化精度断崖与上游 10,000 步训练留出曲线</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/live_02_spark_packed_f16.png`)} alt="实机录屏：Spark packed f16 量化撕裂画面" loading="lazy" />
+          <figcaption>实机对比（左）：Spark 默认 packed (float16)，全局 ENU 大坐标导致前景黄色减速带出现 2 米周期条带撕裂</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/live_05_radix_raygs.png`)} alt="实机录屏：WebGPU Radix RayGS 锐利渲染画面" loading="lazy" />
+          <figcaption>实机对比（右）：WebGPU Radix RayGS（float32 中心 + 3D 光线求交），同姿态下减速带与鱼骨标线锐利连贯</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/live_06_roam_raygs_offset.png`)} alt="WebGPU Radix RayGS 离轴自由漫游画面" loading="lazy" />
+          <figcaption>离轴自由漫游（偏移 3.25 m）：WebGPU Radix RayGS 实时 60 FPS（中位数 16.7 ms）检验单前视 3DGS 几何边界</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/g1_00_sheet_hold.jpg`)} alt="上游 g1_00 留出帧 gsplat CUDA 渲染对照" loading="lazy" />
+          <figcaption>上游模型天花板核验：gsplat 离线全浮点留出对照（17.64 dB），清晰区分渲染器精度与上游动态货车遮挡边界</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cta-footer rise" style="--i:5">
+      <div>
+        <h3>想看完整的离轴投影矩阵推导、95 万高斯全量误差实测与 6 项工程债务审计？</h3>
+        <p>技术报告完整收录了 serve.py / compare.js / viewer.js 源码锚点、单点 FP16 误差手算与下一代单目长走廊 3DGS 升级路线。</p>
+      </div>
+      <a class="btn primary" href={withBase('/internship-8832/')}>阅读完整技术报告 →</a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const video = document.getElementById('demoPlayer') as HTMLVideoElement | null;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.chap-btn'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!video) return;
+      const t = Number(btn.dataset.time || 0);
+      video.currentTime = t;
+      video.play().catch(() => {});
+      buttons.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  if (video) {
+    video.addEventListener('timeupdate', () => {
+      const ct = video.currentTime;
+      let activeIdx = 0;
+      buttons.forEach((b, i) => {
+        if (ct >= Number(b.dataset.time || 0) - 0.3) activeIdx = i;
+      });
+      buttons.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    });
+  }
+</script>
+
+<style>
+  .demo-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2.2rem 1.4rem 4.5rem;
+  }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--accent, #1f6f6d);
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+    line-height: 1.22;
+    margin: 0 0 0.9rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    max-width: 780px;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    opacity: 0.86;
+    margin: 0 0 1.4rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.62rem 1.15rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary {
+    background: #1f6f6d;
+    color: #fff;
+  }
+  .btn.ghost {
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    color: inherit;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin: 2rem 0 2.4rem;
+  }
+  .kpi-card {
+    padding: 1.1rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .kpi-num {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #1f6f6d;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-label {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-sub {
+    font-size: 0.8rem;
+    opacity: 0.72;
+    line-height: 1.45;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 2.6rem 0 1rem;
+  }
+  .sec-head h2 {
+    font-size: 1.35rem;
+    margin: 0;
+  }
+  .sec-note {
+    font-size: 0.85rem;
+    opacity: 0.68;
+  }
+
+  .video-shell {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    background: #0e1318;
+    box-shadow: 0 18px 48px rgba(10, 25, 47, 0.16);
+  }
+  .video-shell video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0e1318;
+  }
+
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.9rem;
+  }
+  .chap-btn {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .chap-btn:hover,
+  .chap-btn.active {
+    border-color: #1f6f6d;
+    background: color-mix(in srgb, #1f6f6d 11%, transparent);
+  }
+  .chap-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1f6f6d;
+  }
+  .chap-btn strong { font-size: 0.88rem; }
+  .chap-btn small { font-size: 0.76rem; opacity: 0.74; line-height: 1.4; }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0.95rem;
+  }
+  .story-card {
+    padding: 1.15rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .story-card .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    margin-bottom: 0.5rem;
+  }
+  .story-card .tag.accent {
+    background: color-mix(in srgb, #1f6f6d 15%, transparent);
+    color: #1f6f6d;
+  }
+  .story-card h3 {
+    font-size: 1.02rem;
+    margin: 0 0 0.5rem;
+  }
+  .story-card p, .story-card li {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    opacity: 0.86;
+    margin: 0;
+  }
+  .story-card ul {
+    padding-left: 1.1rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .fig-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+  .fig-pair figure {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .fig-pair img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .fig-pair figcaption {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+    opacity: 0.78;
+    line-height: 1.45;
+  }
+
+  .cta-footer {
+    margin-top: 2.6rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, #1f6f6d 35%, transparent);
+    background: color-mix(in srgb, #1f6f6d 7%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .cta-footer h3 { margin: 0 0 0.3rem; font-size: 1.08rem; }
+  .cta-footer p { margin: 0; font-size: 0.88rem; opacity: 0.82; }
+</style>
