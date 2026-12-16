@@ -1,0 +1,637 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { notesInSeries, orderLabel, readingTime, withBase } from '../../lib/notes';
+import {
+  DEMO_BY_NOTE_ID,
+  FEATURED_DEMOS,
+  FOUNDATION_NOTE_IDS,
+  PORTFOLIO_TRACKS,
+} from '../../lib/internship-portfolio';
+
+const title = '全部工程成果展示 · 三维视觉与数字孪生作品集';
+const description =
+  '汇总车载单目道路三维重建主线（8826）、城市单前摄 4K 深度网格街景与 3DGS（8827）、无人机航测重建与跨天定位（8091）、单目道路资产盘点（8824）与 WebGPU 3DGS 渲染实验室（8832）共 5 套实机交互 Demo 与 19 篇代码级技术报告。';
+
+const allInternshipNotes = await notesInSeries('internship');
+const totalMins = allInternshipNotes.reduce((sum, n) => sum + readingTime(n.body ?? ''), 0);
+
+const foundationNotes = allInternshipNotes.filter((n) => FOUNDATION_NOTE_IDS.has(n.id));
+const otherPortNotes = allInternshipNotes.filter(
+  (n) => !DEMO_BY_NOTE_ID.has(n.id) && !FOUNDATION_NOTE_IDS.has(n.id)
+);
+
+const globalStats = [
+  { val: '5 套', label: '实机交互 Demo 页', sub: '8826 · 8827 · 8091 最高优先级', sw: 'clay' },
+  { val: '7,992.6 m', label: '车载单目道路走廊', sub: '45.70M 点云 · 2,777 万 SH3 3DGS', sw: 'sky' },
+  { val: '16 测区', label: '无人机航测实景三维', sub: '3.2 ms 点图联动 · 0.998 px 反飞定位', sw: 'moss' },
+  { val: '51%→12%', label: '单目资产入库复核率', sub: '8824 Sim(3) + MVS · 89 资产档案', sw: 'sand' },
+  { val: '60 FPS', label: '浏览器 GPU 渲染引擎', sub: 'WebGL2 EWA / WebGPU RayGS 实测', sw: 'plum' },
+  { val: `${allInternshipNotes.length} 篇`, label: '代码级深度报告', sub: `通读约 ${totalMins} 分钟 · 源码行号对齐`, sw: 'lilac' },
+];
+---
+
+<BaseLayout title={title} description={description} progress>
+  <div class="hub">
+    <!-- ==================== HERO ==================== -->
+    <header class="hero rise" style="--i:0">
+      <div class="top-row">
+        <a class="back-link" href={withBase('/series/internship/')}>← 返回实习专栏目录</a>
+        <span class="badge">PORTFOLIO HUB · 5 LIVE DEMOS</span>
+      </div>
+
+      <h1>三维视觉与数字孪生 · 全部工程成果展示</h1>
+      <p class="lede">
+        本页按推荐优先级集中呈现我在实习期间独立主导设计与落地的全部三维重建与视觉定位成果——由
+        <strong>8826 车载单目道路三维重建与病害建图</strong>、
+        <strong>8827 城市单前摄 4K 深度网格街景与 3DGS</strong> 与
+        <strong>8091 无人机航测重建、点图联动与跨天定位</strong> 三项最高优先级主推作品领衔，串联
+        <strong>8824 交安资产三维盘点</strong> 与
+        <strong>8832 WebGPU 3DGS 渲染精度实验室</strong>。每项均附实机录屏、独立交互页与逐行代码级报告。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn primary" href={withBase('/road-8826-demo/')}>▶ #01 8826 道路三维重建 →</a>
+        <a class="btn sky-accent" href={withBase('/showcase/8827/')}>▶ #02 8827 4K 街景与 3DGS →</a>
+        <a class="btn secondary-accent" href={withBase('/showcase/8091/')}>▶ #03 8091 无人机航测 →</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>实习专栏 19 篇目录</a>
+      </div>
+
+      <div class="stat-grid">
+        {globalStats.map((s) => (
+          <div class="stat" data-sw={s.sw}>
+            <strong>{s.val}</strong>
+            <span>{s.label}</span>
+            <small>{s.sub}</small>
+          </div>
+        ))}
+      </div>
+    </header>
+
+    <!-- ==================== 5 PUBLISHED LIVE DEMOS ==================== -->
+    <section id="demos" class="sec">
+      <div class="sec-head">
+        <div>
+          <span class="hand">01 · priority showcase</span>
+          <h2>实机交互成果展示（8826 · 8827 · 8091 最高优先级 → 8824 · 8832）</h2>
+          <p>按推荐优先级顺序排列：前三项为核心主推旗舰项目，后两项为单目资产盘点与浏览器端 WebGPU 渲染精度实验。点击任意视频可直接内嵌播放（自动暂停其他视频）。</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="按技术方向筛选作品">
+        {PORTFOLIO_TRACKS.map((t, idx) => {
+          const count =
+            t.id === 'all'
+              ? FEATURED_DEMOS.length
+              : FEATURED_DEMOS.filter((d) => d.track === t.id).length;
+          return (
+            <button
+              type="button"
+              class:list={['f-chip', { on: idx === 0 }]}
+              data-track={t.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {t.label} <span class="cnt">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="demo-list" id="demo-list">
+        {FEATURED_DEMOS.map((d) => (
+          <article
+            class:list={['demo-card', { flagship: d.tier === 'flagship' }]}
+            data-track={d.track}
+            data-sw={d.color}
+          >
+            <div class="dc-media">
+              <div class="dc-video-box">
+                <video
+                  class="hub-video"
+                  controls
+                  playsinline
+                  preload="none"
+                  poster={withBase(d.poster)}
+                >
+                  <source src={withBase(d.video)} type="video/mp4" />
+                  您的浏览器暂不支持 HTML5 视频播放。
+                </video>
+                {d.tier === 'flagship' && <span class="dc-flagship-rib">★ {d.tierLabel}</span>}
+                <span class="dc-dur">{d.duration}</span>
+              </div>
+            </div>
+
+            <div class="dc-body">
+              <div class="dc-meta">
+                <span class:list={['dc-tier', { flagship: d.tier === 'flagship' }]}>
+                  {d.tier === 'flagship' ? `★ ${d.tierLabel}` : d.tierLabel}
+                </span>
+                <span class="dc-port">PORT {d.port}</span>
+                <span class="dc-track">{d.trackLabel}</span>
+              </div>
+
+              <h3>
+                <a href={withBase(d.demoHref)}>{d.title}</a>
+              </h3>
+              <p class="dc-desc">{d.summary}</p>
+
+              <div class="dc-metrics">
+                {d.metrics.map((m) => (
+                  <div class="dm">
+                    <b>{m.val}</b>
+                    <span>{m.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div class="dc-stack">
+                {d.stack.map((s) => <code>{s}</code>)}
+              </div>
+
+              <div class="dc-actions">
+                <a class="btn primary sm" href={withBase(d.demoHref)}>▶ 打开完整交互展示页 →</a>
+                <a class="btn sm" href={withBase(d.reportHref)}>阅读代码级技术报告</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== COMPLETE REPORT DIRECTORY ==================== -->
+    <section id="reports" class="sec">
+      <div class="sec-head">
+        <div>
+          <span class="hand">02 · complete technical archive</span>
+          <h2>完整项目结构与 19 篇深度技术报告索引</h2>
+          <p>所有演示背后的推导、源码快照、中间产物验证与失败边界，按“已发布实机端口（优先级排序）→ 其余演进端口（升序）→ 共同基础与终局设计”完整归档。</p>
+        </div>
+      </div>
+
+      <div class="archive-grid">
+        <div class="archive-col">
+          <h3>已发布 Demo 对应深度报告（按优先级 · 5 篇）</h3>
+          <ol class="mini-list">
+            {FEATURED_DEMOS.map((d) => {
+              const note = allInternshipNotes.find((n) => n.id === d.noteId);
+              return (
+                <li>
+                  <a href={withBase(d.reportHref)}>
+                    <span class="ml-port">{d.port}</span>
+                    <span class="ml-title">{note?.data.shortTitle ?? d.title}</span>
+                    <span class:list={['ml-tag', { flagship: d.tier === 'flagship' }]}>
+                      {d.tier === 'flagship' ? `★ #0${d.rank}` : `DEMO`}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+
+          <h3 class="mt">共同基础、模型拆解与架构设计（{foundationNotes.length} 篇）</h3>
+          <ol class="mini-list">
+            {foundationNotes.map((n, i) => (
+              <li>
+                <a href={withBase(`/${n.id}/`)}>
+                  <span class="ml-port">{orderLabel(n.data.order, i + 1)}</span>
+                  <span class="ml-title">{n.data.shortTitle ?? n.data.title}</span>
+                  <span class="ml-min">{readingTime(n.body ?? '')} 分钟</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="archive-col">
+          <h3>其余演进与验证端口顺序报告（{otherPortNotes.length} 篇）</h3>
+          <ol class="mini-list">
+            {otherPortNotes.map((n, i) => (
+              <li>
+                <a href={withBase(`/${n.id}/`)}>
+                  <span class="ml-port">{orderLabel(n.data.order, i + 1)}</span>
+                  <span class="ml-title">{n.data.shortTitle ?? n.data.title}</span>
+                  <span class="ml-min">{readingTime(n.body ?? '')} 分钟</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div class="boundary-note">
+        <strong>关于代码归属与模型边界的统一说明：</strong>
+        上述车载道路与无人机三维重建全链路的几何标定、位姿图、舒尔补束平差、点云重投、3DGS 训练定制与导出、跨天定位、WebGL2/WebGPU 渲染及 GPU 调度均由本人独立设计与编码完成；外部预训练模型（病害检测/分割 <code>RM-YOLOv2s6-Lite</code> / <code>SegFormer-B2</code>，以及通用视觉先验 <code>SAM 3</code> / <code>ABot-Recon</code> / <code>DA3</code>）均作为冻结推理上游接入，所有技术报告中均如实标注了输入边界与精度限制。
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initHub() {
+    // 1. Track Filter
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.f-chip'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.demo-card'));
+    chips.forEach((chip) => {
+      if (chip.dataset.bound) return;
+      chip.dataset.bound = '1';
+      chip.addEventListener('click', () => {
+        const track = chip.dataset.track ?? 'all';
+        chips.forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('on', on);
+          c.setAttribute('aria-pressed', String(on));
+        });
+        cards.forEach((card) => {
+          const match = track === 'all' || card.dataset.track === track;
+          card.hidden = !match;
+          if (!match) {
+            const v = card.querySelector<HTMLVideoElement>('video');
+            if (v && !v.paused) v.pause();
+          }
+        });
+      });
+    });
+
+    // 2. Single-active video playback (playing one pauses others)
+    const vids = Array.from(document.querySelectorAll<HTMLVideoElement>('.hub-video'));
+    vids.forEach((v) => {
+      if (v.dataset.bound) return;
+      v.dataset.bound = '1';
+      v.addEventListener('play', () => {
+        vids.forEach((other) => {
+          if (other !== v && !other.paused) other.pause();
+        });
+      });
+    });
+  }
+
+  initHub();
+  document.addEventListener('astro:after-swap', initHub);
+</script>
+
+<style>
+  .hub {
+    width: min(100% - 2.5rem, 74rem);
+    margin-inline: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    margin-bottom: 3rem;
+    padding: clamp(1.5rem, 3.2vw, 2.4rem);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .back-link {
+    font-size: .85rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color .2s, transform .2s;
+  }
+  .back-link:hover { color: var(--accent); transform: translateX(-2px); }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    padding: .24rem .68rem;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .hero h1 { font-size: clamp(1.75rem, 4vw, 2.55rem); margin-bottom: .75rem; }
+  .lede { font-size: .98rem; line-height: 1.85; color: var(--ink-soft); max-width: 60rem; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.35rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem 1rem;
+    font-size: .88rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    transition: transform .18s ease, border-color .18s ease, filter .18s ease;
+  }
+  .btn.sm { padding: .42rem .85rem; font-size: .84rem; }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.primary { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.sky-accent {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--sw-sky) 28%, var(--paper));
+    border-color: color-mix(in srgb, var(--sw-sky) 80%, var(--rule-strong));
+    font-weight: 600;
+  }
+  .btn.secondary-accent {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--sw-moss) 26%, var(--paper));
+    border-color: color-mix(in srgb, var(--sw-moss) 78%, var(--rule-strong));
+    font-weight: 600;
+  }
+  .btn.ghost { background: transparent; border-color: var(--rule); color: var(--ink-soft); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: .8rem;
+    margin-top: 1.6rem;
+    padding-top: 1.35rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .stat {
+    --sw: var(--sw-sand);
+    padding: .75rem .9rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--sw);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+  }
+  .stat[data-sw='sand']  { --sw: var(--sw-sand); }
+  .stat[data-sw='moss']  { --sw: var(--sw-moss); }
+  .stat[data-sw='sky']   { --sw: var(--sw-sky); }
+  .stat[data-sw='clay']  { --sw: var(--sw-clay); }
+  .stat[data-sw='plum']  { --sw: var(--sw-plum); }
+  .stat[data-sw='lilac'] { --sw: var(--sw-lilac); }
+  .stat strong { font-family: var(--font-mono); font-size: 1.22rem; color: var(--ink); line-height: 1.2; }
+  .stat span { font-size: .84rem; font-weight: 600; color: var(--ink); }
+  .stat small { font-size: .74rem; color: var(--ink-faint); line-height: 1.4; }
+
+  /* ---------- SECTIONS ---------- */
+  .sec { margin-bottom: 3.5rem; }
+  .sec-head { margin-bottom: 1.25rem; max-width: 60rem; }
+  .sec-head .hand { display: block; font-size: 1.35rem; color: var(--accent); margin-bottom: .12rem; }
+  .sec-head h2 { font-size: clamp(1.35rem, 2.8vw, 1.8rem); margin-bottom: .4rem; }
+  .sec-head p { font-size: .94rem; color: var(--ink-soft); line-height: 1.75; }
+
+  /* ---------- FILTER ---------- */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .f-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .38rem;
+    padding: .34rem .8rem;
+    font: inherit;
+    font-size: .86rem;
+    color: var(--ink-soft);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, color .18s, transform .18s;
+  }
+  .f-chip:hover { color: var(--ink); border-color: var(--rule-strong); transform: translateY(-1px); }
+  .f-chip.on {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .f-chip .cnt { font-family: var(--font-mono); font-size: .76em; opacity: .78; }
+
+  /* ---------- DEMO CARDS ---------- */
+  .demo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .demo-card {
+    --sw: var(--sw-clay);
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.3rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--sw);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+    align-items: center;
+    transition: border-color .22s ease, box-shadow .22s ease;
+  }
+  .demo-card.flagship {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--rule));
+    border-left: 5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 3%, var(--paper-card));
+    box-shadow: var(--lift-3);
+  }
+  .demo-card:hover { border-color: var(--rule-strong); box-shadow: var(--lift-3); }
+  .demo-card.flagship:hover { border-color: var(--accent); }
+  .demo-card[data-sw='sand']  { --sw: var(--sw-sand); }
+  .demo-card[data-sw='moss']  { --sw: var(--sw-moss); }
+  .demo-card[data-sw='sky']   { --sw: var(--sw-sky); }
+  .demo-card[data-sw='clay']  { --sw: var(--sw-clay); }
+  .demo-card[data-sw='plum']  { --sw: var(--sw-plum); }
+  .demo-card[data-sw='lilac'] { --sw: var(--sw-lilac); }
+
+  .dc-video-box {
+    position: relative;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #0d0f13;
+    border: 1px solid var(--rule);
+  }
+  .hub-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    object-fit: cover;
+    background: #0d0f13;
+  }
+  .dc-flagship-rib {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: .18rem .58rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  .dc-dur {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: .18rem .52rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: #f6f2e8;
+    background: rgba(15, 17, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .dc-body { display: flex; flex-direction: column; gap: .72rem; }
+  .dc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .dc-tier {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    padding: .16rem .52rem;
+    border-radius: 2px;
+    color: var(--ink-soft);
+    background: var(--paper-sunk);
+    border: 1px solid var(--rule);
+  }
+  .dc-tier.flagship {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .dc-port {
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 700;
+    padding: .16rem .55rem;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--sw) 48%, var(--paper-card));
+    border: 1px solid color-mix(in srgb, var(--sw) 70%, transparent);
+    border-radius: 2px;
+  }
+  .dc-track { font-size: .8rem; color: var(--ink-soft); font-weight: 500; }
+
+  .dc-body h3 { font-size: 1.24rem; line-height: 1.35; }
+  .dc-body h3 a { text-decoration: none; color: inherit; transition: color .18s; }
+  .dc-body h3 a:hover { color: var(--accent); }
+  .dc-desc { font-size: .9rem; color: var(--ink-soft); line-height: 1.72; }
+
+  .dc-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .dm {
+    padding: .45rem .65rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+  }
+  .dm b { font-family: var(--font-mono); font-size: .94rem; color: var(--ink); line-height: 1.25; }
+  .dm span { font-size: .74rem; color: var(--ink-faint); }
+
+  .dc-stack { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .dc-stack code {
+    font-family: var(--font-mono);
+    font-size: .73rem;
+    padding: .12rem .42rem;
+    color: var(--ink-soft);
+    background: var(--paper-sunk);
+    border-radius: 2px;
+  }
+  .dc-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .2rem; }
+
+  /* ---------- ARCHIVE DIRECTORY ---------- */
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 1.4rem;
+  }
+  .archive-col {
+    padding: 1.25rem 1.35rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+  }
+  .archive-col h3 { font-size: 1.02rem; margin-bottom: .75rem; color: var(--ink); }
+  .archive-col h3.mt { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px dashed var(--rule); }
+  .mini-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .38rem; }
+  .mini-list a {
+    display: grid;
+    grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .6rem;
+    padding: .45rem .6rem;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    transition: background .16s, border-color .16s;
+  }
+  .mini-list a:hover { background: var(--paper); border-color: var(--rule); }
+  .ml-port { font-family: var(--font-mono); font-size: .78rem; font-weight: 600; color: var(--accent); }
+  .ml-title { font-size: .88rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ml-tag {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    font-weight: 600;
+    padding: .08rem .38rem;
+    color: var(--ink-soft);
+    background: var(--paper-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  .ml-tag.flagship {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .ml-min { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-faint); }
+
+  .boundary-note {
+    padding: 1rem 1.25rem;
+    font-size: .86rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--sw-sky);
+    border-radius: var(--radius);
+  }
+  .boundary-note strong { color: var(--ink); }
+  .boundary-note code {
+    font-family: var(--font-mono);
+    font-size: .84em;
+    padding: .06em .3em;
+    background: var(--paper-sunk);
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .demo-card, .archive-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .hub { width: min(100% - 1.5rem, 74rem); }
+    .dc-metrics { grid-template-columns: 1fr; }
+  }
+</style>

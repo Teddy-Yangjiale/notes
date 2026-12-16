@@ -3,6 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { paperTracks } from '../../lib/paper-tracks';
 import { catalogWithNotes } from '../../lib/paper-reading';
 import { allSeries, fmtDate, orderLabel, readingTime, swatchFor, withBase } from '../../lib/notes';
+import {
+  DEMO_BY_NOTE_ID,
+  FEATURED_DEMOS,
+  FLAGSHIP_DEMOS,
+  FOUNDATION_NOTE_IDS,
+  SECONDARY_DEMOS,
+} from '../../lib/internship-portfolio';
 
 export async function getStaticPaths() {
   const all = await allSeries();
@@ -13,6 +20,7 @@ export async function getStaticPaths() {
 }
 
 const { series, notes } = Astro.props;
+const isInternship = series.id === 'internship';
 const catalog = series.id === 'papers' ? catalogWithNotes(notes) : [];
 
 const words = notes.reduce((sum, n) => sum + readingTime(n.body ?? ''), 0);
@@ -20,10 +28,19 @@ const tagSet = new Set(notes.flatMap((n) => n.data.tags));
 const span = notes.length
   ? [notes.map((n) => n.data.date.getTime())].flatMap((ds) => [Math.min(...ds), Math.max(...ds)])
   : [];
+
+// 实习专栏分层重组：已发布实机 Demo 置顶（8826 / 8827 / 8091 最高优先级 → 8824 / 8832），其余端口顺序平铺，共同基础与设计归档
+const noteById = new Map(notes.map((n) => [n.id, n]));
+const otherPortNotes = isInternship
+  ? notes.filter((n) => !DEMO_BY_NOTE_ID.has(n.id) && !FOUNDATION_NOTE_IDS.has(n.id))
+  : [];
+const foundationNotes = isInternship
+  ? notes.filter((n) => FOUNDATION_NOTE_IDS.has(n.id))
+  : [];
 ---
 
 <BaseLayout title={series.title} description={series.description}>
-  <div class="wrap">
+  <div class:list={['wrap', { 'internship-wrap': isInternship }]}>
     <a class="back rise" style="--i:0" href={withBase('/')}>← 回到笔记墙</a>
 
     <header class="head rise" data-sw={series.color} style="--i:1">
@@ -33,13 +50,14 @@ const span = notes.length
 
       <dl class="stats">
         <div><dt>篇数</dt><dd>{notes.length}</dd></div>
+        {isInternship && <div><dt>实机 Demo</dt><dd>{FEATURED_DEMOS.length} 套</dd></div>}
         <div><dt>通读约</dt><dd>{words} 分钟</dd></div>
         {span.length === 2 && (
           <div><dt>记于</dt><dd>{fmtDate(new Date(span[0]))}</dd></div>
         )}
       </dl>
 
-      {series.id !== 'papers' && tagSet.size > 0 && (
+      {series.id !== 'papers' && !isInternship && tagSet.size > 0 && (
         <ul class="tags">
           {[...tagSet].map((t) => (
             <li>
@@ -48,140 +66,228 @@ const span = notes.length
           ))}
         </ul>
       )}
+
+      {isInternship && tagSet.size > 0 && (
+        <details class="tag-fold">
+          <summary>展开全部技术标签（{tagSet.size} 个）</summary>
+          <ul class="tags">
+            {[...tagSet].map((t) => (
+              <li>
+                <a class="tag" data-sw={swatchFor(t)} href={withBase(`/tags/${encodeURIComponent(t)}/`)}>{t}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </header>
 
-    {series.id === 'internship' && (
-      <section class="showcase-banner rise" style="--i:2">
-        <div>
-          <span class="sb-pill">PORTFOLIO DEMO · PORT 8827</span>
-          <h2>单前摄城市街景漫游与三维高斯 · 实机录屏作品展示页</h2>
-          <p>观看端口 8827 全功能高清实机录屏（道路现场复核工作台 + Mapillary 式 4K 深度网格漫游 + Spark 3DGS 自由飞行与 SDF 擦除），并拖动交互式卷帘对比位姿精化与超分效果。</p>
-        </div>
-        <a class="sb-btn" href={withBase('/showcase/8827/')}>打开作品展示页 →</a>
-      </section>
+    {isInternship ? (
+      <div class="intern-sections">
+        <!-- 统一的全部成果总览入口横幅 -->
+        <section class="hub-banner rise" style="--i:2">
+          <div class="hb-copy">
+            <span class="hb-pill">PORTFOLIO HUB · ALL 5 LIVE DEMOS</span>
+            <h2>全部工程成果总览展示页（8826 · 8827 · 8091 最高优先级，共 5 套实机 Demo）</h2>
+            <p>
+              想在一个页面里按方向筛选并直接播放全部 5 套实机录屏？前往集中成果总览页；下方已按优先级将 5 个已发布实机 Demo 的端口置顶，其余端口保持顺序技术报告目录。
+            </p>
+          </div>
+          <div class="hb-actions">
+            <a class="hb-btn primary" href={withBase('/showcase/')}>进入全部成果展示页 →</a>
+            <a class="hb-btn ghost" href={withBase('/internship-00-overview/')}>阅读总览与路线</a>
+          </div>
+        </section>
+
+        <!-- Tier 1: 已发布实机 Demo 的端口（置顶 · 按指定优先级 8826 → 8827 → 8091 → 8824 → 8832） -->
+        <section class="group-sec" aria-labelledby="sec-demos-heading">
+          <div class="group-head">
+            <div>
+              <span class="hand">01 · published live demos</span>
+              <h2 id="sec-demos-heading">已发布实机 Demo 的核心端口（置顶 5 项）</h2>
+              <p>
+                按推荐优先级展示：<strong>8826</strong>（车载单目道路三维重建主线）、<strong>8827</strong>（城市单前摄 4K 深度网格街景与 3DGS）与 <strong>8091</strong>（无人机航测三维重建与跨天定位）为最高优先级核心主推，紧随 <strong>8824</strong> 与 <strong>8832</strong>；每张卡片均可一键直达实机交互页或源码级技术报告。
+              </p>
+            </div>
+          </div>
+
+          <!-- 最高优先级 3 项：8826 & 8827 & 8091（旗舰三栏） -->
+          <div class="flagship-grid">
+            {FLAGSHIP_DEMOS.map((d) => {
+              const note = noteById.get(d.noteId);
+              const mins = note ? readingTime(note.body ?? '') : 0;
+              return (
+                <article class="pcard flagship" data-sw={d.color}>
+                  <a class="pc-thumb" href={withBase(d.demoHref)}>
+                    <img src={withBase(d.poster)} alt={d.title} loading="lazy" />
+                    <span class="pc-rib flagship">★ {d.tierLabel}</span>
+                    <span class="pc-dur">{d.duration}</span>
+                    <span class="pc-play" aria-hidden="true">▶ 打开实机 Demo</span>
+                  </a>
+                  <div class="pc-body">
+                    <div class="pc-meta">
+                      <span class="pc-port">PORT {d.port}</span>
+                      <span class="pc-track">{d.trackLabel}</span>
+                      {mins > 0 && <span class="pc-min">报告 {mins} 分钟</span>}
+                    </div>
+                    <h3>
+                      <a href={withBase(d.demoHref)}>{d.title}</a>
+                    </h3>
+                    <p class="pc-desc">{d.summary}</p>
+                    <div class="pc-metrics four">
+                      {d.metrics.map((m) => (
+                        <div class="pm">
+                          <b>{m.val}</b>
+                          <span>{m.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="pc-actions">
+                      <a class="pbtn primary" href={withBase(d.demoHref)}>▶ 打开实机 Demo →</a>
+                      <a class="pbtn" href={withBase(d.reportHref)}>阅读技术报告</a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <!-- 其余 2 项已发布 Demo：8824 → 8832（双栏卡片） -->
+          <div class="secondary-grid">
+            {SECONDARY_DEMOS.map((d) => {
+              const note = noteById.get(d.noteId);
+              const mins = note ? readingTime(note.body ?? '') : 0;
+              return (
+                <article class="pcard" data-sw={d.color}>
+                  <a class="pc-thumb" href={withBase(d.demoHref)}>
+                    <img src={withBase(d.poster)} alt={d.title} loading="lazy" />
+                    <span class="pc-rib">{d.tierLabel}</span>
+                    <span class="pc-dur">{d.duration}</span>
+                    <span class="pc-play" aria-hidden="true">▶ 打开实机 Demo</span>
+                  </a>
+                  <div class="pc-body">
+                    <div class="pc-meta">
+                      <span class="pc-port">PORT {d.port}</span>
+                      <span class="pc-track">{d.trackLabel}</span>
+                      {mins > 0 && <span class="pc-min">{mins} 分钟</span>}
+                    </div>
+                    <h3>
+                      <a href={withBase(d.demoHref)}>{d.title}</a>
+                    </h3>
+                    <p class="pc-desc">{d.summary}</p>
+                    <div class="pc-metrics two">
+                      {d.metrics.slice(0, 2).map((m) => (
+                        <div class="pm">
+                          <b>{m.val}</b>
+                          <span>{m.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="pc-actions">
+                      <a class="pbtn primary" href={withBase(d.demoHref)}>▶ 实机 Demo →</a>
+                      <a class="pbtn" href={withBase(d.reportHref)}>技术报告</a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Tier 2: 其他端口顺序技术报告（8820 → 8833） -->
+        <section class="group-sec" aria-labelledby="sec-ports-heading">
+          <div class="group-head">
+            <div>
+              <span class="hand">02 · port-by-port reports</span>
+              <h2 id="sec-ports-heading">其余演进与验证端口技术报告（按端口顺序 · {otherPortNotes.length} 篇）</h2>
+              <p>从历史初版 8820、HMM v2 8821、无底图当趟 8822、KITTI 真值校验 8823，到 1012 新路线、分层标注评估与朴素对照基线，按端口号升序完整记录迭代脉络。</p>
+            </div>
+          </div>
+
+          <ol class="toc wide" data-sw={series.color}>
+            {otherPortNotes.map((n, i) => (
+              <li>
+                <a href={withBase(`/${n.id}/`)}>
+                  <span class="no">{orderLabel(n.data.order, i + 1)}</span>
+                  <span class="body">
+                    <span class="t">{n.data.title}</span>
+                    {n.data.summary && <span class="s">{n.data.summary}</span>}
+                  </span>
+                  <span class="mins">{readingTime(n.body ?? '')} 分钟</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- Tier 3: 共同基础、模型拆解与终局设计 -->
+        <section class="group-sec" aria-labelledby="sec-foundation-heading">
+          <div class="group-head">
+            <div>
+              <span class="hand">03 · foundations &amp; architecture</span>
+              <h2 id="sec-foundation-heading">共同几何基础、视觉模型拆解与终局设计（{foundationNotes.length} 篇）</h2>
+              <p>贯穿全部端口的坐标系与数学地基、ABot / SAM 3 / DA3 三大外部预训练模型原理边界，以及大一统底座的重构蓝图。</p>
+            </div>
+          </div>
+
+          <ol class="toc wide" data-sw="sky">
+            {foundationNotes.map((n, i) => (
+              <li>
+                <a href={withBase(`/${n.id}/`)}>
+                  <span class="no">{orderLabel(n.data.order, i + 1)}</span>
+                  <span class="body">
+                    <span class="t">{n.data.title}</span>
+                    {n.data.summary && <span class="s">{n.data.summary}</span>}
+                  </span>
+                  <span class="mins">{readingTime(n.body ?? '')} 分钟</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    ) : (
+      <>
+        {series.id === 'papers' && (
+          <section>
+            <h2>岗位阅读清单</h2>
+            <p>{catalog.length} 份原文，{catalog.filter(p => p.article).length} 篇已有独立精读。同一篇可以从多个方向进入。</p>
+            <p><a href={withBase('/series/papers/reports-2026-h2/')}>2026 年下半年基座模型技术报告 →</a></p>
+          </section>
+        )}
+        {series.id === 'papers' && (
+          <nav aria-label="论文子专栏" class="tracks">
+            {Object.entries(paperTracks).map(([id, track]) => (
+              <a href={withBase(`/series/papers/${id}/`)}>
+                <strong>{track.title}</strong>
+                <small>{catalog.filter(p => p.roles.some(r => r.track === id)).length} 项</small>
+                <span>{track.question}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        {series.id === 'papers' && <h2>已刊解读</h2>}
+        <ol class:list={['toc', { 'paper-list': series.id === 'papers' }]} data-sw={series.color}>
+          {notes.map((n, i) => (
+            <li class="rise" style={`--i:${Math.min(i, 14)}`}>
+              <a href={withBase(`/${n.id}/`)}>
+                {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
+                <span class="body">
+                  <span class="t">{n.data.title}</span>
+                  {n.data.summary && <span class="s">{n.data.summary}</span>}
+                </span>
+                <span class="mins">{readingTime(n.body ?? '')} 分钟</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </>
     )}
-    {series.id === 'internship' && (
-      <section class="showcase-banner rise" style="--i:3">
-        <div>
-          <span class="sb-pill">PORTFOLIO DEMO · PORT 8091</span>
-          <h2>无人机航测三维重建、点图联动与跨天视觉定位 · 作品展示页</h2>
-          <p>观看端口 8091 五幕高清实机录屏（高坑水库 319 张三维重建、3.2 ms 点图联动与 WebGL2 GPU BVH 贴合、跨天反飞 177.4° 重定位与 3D 框量测、MapLibre-GL 卫星叠加），并拖动卷帘直击 8091 vs 8090 画质对照。</p>
-        </div>
-        <a class="sb-btn" href={withBase('/showcase/8091/')}>打开 8091 展示页 →</a>
-      </section>
-    )}
-    {series.id === 'internship' && (
-      <a class="demo-banner rise" style="--i:2" href={withBase('/road-8826-demo/')}>
-        <div class="db-copy">
-          <span class="db-badge">PORT 8826 · INTERACTIVE DEMO</span>
-          <strong>道路三维重建作品集展示页（1080p 实拍视频 + 拖动对比滑杆）</strong>
-          <span>原片 / 标定射线点云 / 3DGS 三路同步对比、WebGL2 实时漫游与跨天病害卷帘 · 附 8826 点云与 8827 3DGS 新版全流程报告</span>
-        </div>
-        <span class="db-go">进入展示页 →</span>
-      </a>
-    )}
-    {series.id === 'papers' && <section>
-      <h2>岗位阅读清单</h2>
-      <p>{catalog.length} 份原文，{catalog.filter(p => p.article).length} 篇已有独立精读。同一篇可以从多个方向进入。</p>
-      <p><a href={withBase('/series/papers/reports-2026-h2/')}>2026 年下半年基座模型技术报告 →</a></p>
-    </section>}
-    {series.id === 'papers' && (
-      <nav aria-label="论文子专栏" class="tracks">
-        {Object.entries(paperTracks).map(([id, track]) => (
-          <a href={withBase(`/series/papers/${id}/`)}>
-            <strong>{track.title}</strong>
-            <small>{catalog.filter(p => p.roles.some(r => r.track === id)).length} 项</small>
-            <span>{track.question}</span>
-          </a>
-        ))}
-      </nav>
-    )}
-    {series.id === 'papers' && <h2>已刊解读</h2>}
-    <ol class:list={['toc', { 'paper-list': series.id === 'papers' }]} data-sw={series.color}>
-      {notes.map((n, i) => (
-        <li class="rise" style={`--i:${Math.min(i, 14)}`}>
-          <a href={withBase(`/${n.id}/`)}>
-            {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
-            <span class="body">
-              <span class="t">{n.data.title}</span>
-              {n.data.summary && <span class="s">{n.data.summary}</span>}
-            </span>
-            <span class="mins">{readingTime(n.body ?? '')} 分钟</span>
-          </a>
-        </li>
-      ))}
-    </ol>
   </div>
 </BaseLayout>
 
 <style>
-  .showcase-banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.2rem;
-    max-width: 46rem;
-    padding: 1.25rem 1.45rem;
-    margin-bottom: 2rem;
-    background: var(--paper-card);
-    border: 1px solid var(--rule-strong);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius);
-    box-shadow: var(--lift-2);
-  }
-  .showcase-banner > div { flex: 1 1 20rem; }
-  .sb-pill {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    padding: .16em .55em;
-    margin-bottom: .45rem;
-    color: #fff;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-  .showcase-banner h2 { font-size: 1.12rem; margin-bottom: .35rem; }
-  .showcase-banner p { font-size: .88rem; line-height: 1.65; color: var(--ink-soft); }
-  .sb-btn {
-    flex: none;
-    padding: .55rem 1.05rem;
-    font-size: .88rem;
-    font-weight: 600;
-    color: #fff;
-    background: var(--accent);
-    border-radius: var(--radius);
-    text-decoration: none;
-    box-shadow: var(--lift-1);
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  .sb-btn:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
-  .demo-banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-    max-width: 52rem;
-    padding: 1.1rem 1.35rem;
-    margin-bottom: 1.8rem;
-    text-decoration: none;
-    color: inherit;
-    background: var(--paper-card);
-    border: 1px solid var(--accent-soft);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius);
-    box-shadow: var(--lift-2);
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-  }
-  .demo-banner:hover { transform: translateY(-2px); box-shadow: var(--lift-3); border-color: var(--accent); }
-  .db-copy { display: flex; flex-direction: column; gap: .25rem; flex: 1; min-width: 16rem; }
-  .db-badge { font-family: var(--font-mono); font-size: .72rem; font-weight: 600; color: var(--accent); letter-spacing: .06em; }
-  .db-copy strong { font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink); }
-  .db-copy span { font-size: .85rem; color: var(--ink-soft); line-height: 1.55; }
-  .db-go { font-size: .88rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  .internship-wrap { max-width: 72rem; }
+
   .tracks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; margin-bottom:2rem; }
   .tracks a { display:grid; grid-template-columns:1fr auto; align-content:start; gap:.6rem; padding:1rem; background:var(--paper-card); border:1px solid var(--rule); border-radius:var(--radius); color:var(--ink); text-decoration:none; }
   .tracks a:hover,.tracks a:focus-visible { border-color:var(--accent); }
@@ -201,15 +307,16 @@ const span = notes.length
   .head {
     --sw: var(--sw-sand);
     position: relative;
-    max-width: 46rem;
+    max-width: 48rem;
     padding: 1.6rem 1.6rem 1.4rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2.2rem;
     background: var(--paper-card);
     border: 1px solid var(--rule);
     border-left: 4px solid var(--sw);
     border-radius: var(--radius);
     box-shadow: var(--lift-2);
   }
+  .internship-wrap .head { max-width: none; }
   .head[data-sw='sand']  { --sw: var(--sw-sand); }
   .head[data-sw='moss']  { --sw: var(--sw-moss); }
   .head[data-sw='sky']   { --sw: var(--sw-sky); }
@@ -235,7 +342,7 @@ const span = notes.length
     font-size: .95rem;
     line-height: 1.8;
     color: var(--ink-soft);
-    max-width: var(--measure);
+    max-width: 58rem;
   }
 
   .stats {
@@ -256,6 +363,279 @@ const span = notes.length
   }
 
   .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .tag-fold { margin-top: .95rem; padding-top: .75rem; border-top: 1px dashed var(--rule); }
+  .tag-fold summary {
+    cursor: pointer;
+    font-size: .8rem;
+    color: var(--ink-faint);
+    user-select: none;
+    list-style: none;
+  }
+  .tag-fold summary::-webkit-details-marker { display: none; }
+  .tag-fold summary::before { content: '▸ '; color: var(--accent); }
+  .tag-fold[open] summary::before { content: '▾ '; }
+  .tag-fold summary:hover { color: var(--accent); }
+
+  /* ---------- 实习专栏重构：总览横幅 + 分层作品区 ---------- */
+  .intern-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.8rem;
+  }
+
+  .hub-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem 1.45rem;
+    background: var(--paper-card);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--rule));
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .hb-copy { flex: 1 1 24rem; }
+  .hb-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: .16em .55em;
+    margin-bottom: .45rem;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .hub-banner h2 { font-size: 1.14rem; margin-bottom: .32rem; }
+  .hub-banner p { font-size: .88rem; line-height: 1.68; color: var(--ink-soft); }
+  .hb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    align-items: center;
+  }
+  .hb-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: .52rem 1rem;
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .hb-btn.primary {
+    color: #fff;
+    background: var(--accent);
+    box-shadow: var(--lift-1);
+  }
+  .hb-btn.primary:hover { transform: translateY(-2px); box-shadow: var(--lift-2); filter: brightness(1.06); }
+  .hb-btn.ghost {
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    font-weight: 500;
+  }
+  .hb-btn.ghost:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .group-head { margin-bottom: 1.15rem; max-width: 60rem; }
+  .group-head .hand { display: block; font-size: 1.32rem; color: var(--accent); margin-bottom: .1rem; }
+  .group-head h2 { font-size: clamp(1.25rem, 2.5vw, 1.55rem); margin-bottom: .35rem; }
+  .group-head p { font-size: .9rem; color: var(--ink-soft); line-height: 1.72; }
+  .group-head strong { color: var(--ink); font-weight: 600; }
+
+  .flagship-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+
+  .pcard {
+    --sw: var(--sw-clay);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--sw);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--lift-2);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .pcard.flagship {
+    border-color: color-mix(in srgb, var(--accent) 44%, var(--rule));
+    border-top: 4px solid var(--accent);
+    box-shadow: var(--lift-3);
+  }
+  .pcard:hover { transform: translateY(-3px); box-shadow: var(--lift-3); border-color: var(--rule-strong); }
+  .pcard.flagship:hover { border-color: var(--accent); }
+  .pcard[data-sw='sand']  { --sw: var(--sw-sand); }
+  .pcard[data-sw='moss']  { --sw: var(--sw-moss); }
+  .pcard[data-sw='sky']   { --sw: var(--sw-sky); }
+  .pcard[data-sw='clay']  { --sw: var(--sw-clay); }
+  .pcard[data-sw='plum']  { --sw: var(--sw-plum); }
+  .pcard[data-sw='lilac'] { --sw: var(--sw-lilac); }
+
+  .pc-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #101216;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+  }
+  .pc-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .35s ease;
+  }
+  .pcard:hover .pc-thumb img { transform: scale(1.03); }
+  .pc-rib {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: .18rem .52rem;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    font-weight: 700;
+    color: #f6f2e8;
+    background: rgba(20, 22, 28, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+  }
+  .pc-rib.flagship {
+    color: #fff;
+    background: var(--accent);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  }
+  .pc-dur {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: .16rem .48rem;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: #f6f2e8;
+    background: rgba(15, 17, 22, 0.76);
+    border-radius: 3px;
+  }
+  .pc-play {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: .24rem .62rem;
+    font-size: .76rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(18, 20, 25, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    backdrop-filter: blur(4px);
+    transition: background .2s ease;
+  }
+  .pcard:hover .pc-play { background: var(--accent); border-color: var(--accent); }
+
+  .pc-body {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    padding: 1.1rem 1.15rem 1.15rem;
+    flex: 1;
+  }
+  .pc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    font-size: .78rem;
+  }
+  .pc-port {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    padding: .14rem .48rem;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--sw) 48%, var(--paper-card));
+    border: 1px solid color-mix(in srgb, var(--sw) 70%, transparent);
+    border-radius: 2px;
+  }
+  .pc-track { color: var(--ink-soft); font-weight: 500; }
+  .pc-min { margin-left: auto; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-faint); }
+
+  .pc-body h3 { font-size: 1.1rem; line-height: 1.38; }
+  .secondary-grid .pc-body h3 { font-size: 1rem; }
+  .pc-body h3 a { text-decoration: none; color: inherit; transition: color .18s; }
+  .pc-body h3 a:hover { color: var(--accent); }
+
+  .pc-desc {
+    font-size: .85rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pc-metrics {
+    display: grid;
+    gap: .42rem;
+    margin-top: .1rem;
+  }
+  .pc-metrics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-metrics.two  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pm {
+    padding: .4rem .55rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+  }
+  .pm b { font-family: var(--font-mono); font-size: .86rem; color: var(--ink); line-height: 1.25; }
+  .pm span { font-size: .71rem; color: var(--ink-faint); line-height: 1.3; }
+
+  .pc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .45rem;
+  }
+  .pbtn {
+    display: inline-flex;
+    align-items: center;
+    padding: .4rem .78rem;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: border-color .18s, transform .18s, filter .18s;
+  }
+  .pbtn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pbtn.primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .pbtn.primary:hover { filter: brightness(1.07); }
 
   /* ---------- 目录 ---------- */
   .toc {
@@ -266,6 +646,7 @@ const span = notes.length
     list-style: none;
     counter-reset: item;
   }
+  .toc.wide { max-width: none; }
   .toc[data-sw='sand']  { --sw: var(--sw-sand); }
   .toc[data-sw='moss']  { --sw: var(--sw-moss); }
   .toc[data-sw='sky']   { --sw: var(--sw-sky); }
@@ -329,11 +710,18 @@ const span = notes.length
     .toc a:hover .t { color: var(--accent); }
   }
 
+  @media (max-width: 1020px) {
+    .flagship-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .flagship-grid,
+    .secondary-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 560px) {
     .toc a { grid-template-columns: 2.2rem minmax(0, 1fr); }
     .mins { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .toc a:hover, .back:hover { transform: none; }
+    .toc a:hover, .back:hover, .pcard:hover { transform: none; }
   }
 </style>

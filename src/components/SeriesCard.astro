@@ -1,11 +1,14 @@
 ---
 import { orderLabel, withBase, type SeriesWithNotes } from '../lib/notes';
+import { FEATURED_DEMOS, FLAGSHIP_DEMOS } from '../lib/internship-portfolio';
 
 interface Props { entry: SeriesWithNotes; index?: number; }
 const { entry, index = 0 } = Astro.props;
 const { series, notes } = entry;
+const isInternship = series.id === 'internship';
 
 // 卡片正面露出前三篇，让人一眼看出这一叠里装的是什么
+// 实习专栏优先露出最高优先级 3 项实机 Demo（8826 / 8827 / 8091）
 const peek = notes.slice(0, 3);
 const rest = notes.length - peek.length;
 const tilt = [-0.7, 0.6, -0.5, 0.8][index % 4];
@@ -15,20 +18,36 @@ const tilt = [-0.7, 0.6, -0.5, 0.8][index % 4];
   <a class="sheet" href={withBase(`/series/${series.id}/`)}>
     <header>
       <span class="badge">{series.badge}</span>
-      <span class="count"><b>{notes.length}</b> 篇</span>
+      <span class="count">
+        <b>{notes.length}</b> 篇{isInternship ? ` · ${FEATURED_DEMOS.length} 套实机 Demo` : ''}
+      </span>
     </header>
 
     <h3>{series.title}</h3>
     <p class="desc">{series.description}</p>
 
     <ol class="peek">
-      {peek.map((n, i) => (
-        <li>
-          {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
-          <span class="t">{n.data.shortTitle ?? n.data.title}</span>
-        </li>
-      ))}
-      {rest > 0 && <li class="more">…还有 {rest} 篇</li>}
+      {isInternship ? (
+        <>
+          {FLAGSHIP_DEMOS.map((d) => (
+            <li>
+              <span class="no demo-no">{d.port}</span>
+              <span class="t">{d.shortTitle.replace(/^\d+\s*·\s*/, '')}</span>
+            </li>
+          ))}
+          <li class="more">…含 5 套实机 Demo · 共 {notes.length} 篇深度报告</li>
+        </>
+      ) : (
+        <>
+          {peek.map((n, i) => (
+            <li>
+              {series.id !== 'papers' && <span class="no">{orderLabel(n.data.order, i + 1)}</span>}
+              <span class="t">{n.data.shortTitle ?? n.data.title}</span>
+            </li>
+          ))}
+          {rest > 0 && <li class="more">…还有 {rest} 篇</li>}
+        </>
+      )}
     </ol>
 
     <span class="go">翻开这一叠 →</span>
@@ -137,6 +156,10 @@ const tilt = [-0.7, 0.6, -0.5, 0.8][index % 4];
     font-size: .72rem;
     padding-top: .15em;
     color: color-mix(in srgb, var(--sw) 80%, var(--ink-faint));
+  }
+  .peek .demo-no {
+    color: var(--accent);
+    font-weight: 700;
   }
   .peek .t {
     overflow: hidden;
