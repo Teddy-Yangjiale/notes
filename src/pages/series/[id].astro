@@ -50,6 +50,16 @@ const span = notes.length
       )}
     </header>
 
+    {series.id === 'internship' && (
+      <section class="showcase-banner rise" style="--i:2">
+        <div>
+          <span class="sb-pill">PORTFOLIO DEMO · PORT 8827</span>
+          <h2>单前摄城市街景漫游与三维高斯 · 实机录屏作品展示页</h2>
+          <p>观看端口 8827 全功能高清实机录屏（道路现场复核工作台 + Mapillary 式 4K 深度网格漫游 + Spark 3DGS 自由飞行与 SDF 擦除），并拖动交互式卷帘对比位姿精化与超分效果。</p>
+        </div>
+        <a class="sb-btn" href={withBase('/showcase/8827/')}>打开作品展示页 →</a>
+      </section>
+    )}
     {series.id === 'papers' && <section>
       <h2>岗位阅读清单</h2>
       <p>{catalog.length} 份原文，{catalog.filter(p => p.article).length} 篇已有独立精读。同一篇可以从多个方向进入。</p>
@@ -85,6 +95,49 @@ const span = notes.length
 </BaseLayout>
 
 <style>
+  .showcase-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    max-width: 46rem;
+    padding: 1.25rem 1.45rem;
+    margin-bottom: 2rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .showcase-banner > div { flex: 1 1 20rem; }
+  .sb-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: .16em .55em;
+    margin-bottom: .45rem;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .showcase-banner h2 { font-size: 1.12rem; margin-bottom: .35rem; }
+  .showcase-banner p { font-size: .88rem; line-height: 1.65; color: var(--ink-soft); }
+  .sb-btn {
+    flex: none;
+    padding: .55rem 1.05rem;
+    font-size: .88rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border-radius: var(--radius);
+    text-decoration: none;
+    box-shadow: var(--lift-1);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .sb-btn:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
   .tracks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; margin-bottom:2rem; }
   .tracks a { display:grid; grid-template-columns:1fr auto; align-content:start; gap:.6rem; padding:1rem; background:var(--paper-card); border:1px solid var(--rule); border-radius:var(--radius); color:var(--ink); text-decoration:none; }
   .tracks a:hover,.tracks a:focus-visible { border-color:var(--accent); }

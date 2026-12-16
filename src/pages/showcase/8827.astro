@@ -1,0 +1,729 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/notes';
+
+const baseMedia = withBase('/internship/8827-showcase');
+const baseDeep = withBase('/internship/8827-deep-dive');
+
+const kpis = [
+  { val: '7.99 km', label: '0903 单前摄全线', sub: '5 路段 · 35 分块 · 5,242 节点' },
+  { val: '33.6 → 1.8 px', label: '两轮位姿闭环精化', sub: '非 BA 跳变清零 · 峰值 246 → 54.6 px' },
+  { val: '2,777 万', label: '全线 3DGS 高斯数', sub: '3 阶球谐压缩 PLY · 1.70 GB' },
+  { val: '18,044', label: 'SAM 3 三维道路资产', sub: '1,613 万点 · 3,548 裂缝多边形' },
+  { val: '4K + WebGL2', label: '双视图实时前端', sub: 'IndexedDB + SHA-256 增量校验' },
+];
+
+const comparisons = [
+  {
+    id: 'pose',
+    badge: '位姿闭环精化 · q05 + q06',
+    title: '高架转弯离群段：红绿边缘撕裂 → 拉回对齐',
+    metric: '224.8 px → 27.7 px（帧 623→624）',
+    desc: '通过离线 DIS 边缘光流标定灵敏度（25.3 / 22.7 px/°）并做三轮锚点链闭合差均摊，把全线 >60 px 剧烈跳变对从 22 对压降至 2 对。',
+    leftLabel: '精化前 · 224.8 px',
+    rightLabel: '精化后 · 27.7 px',
+    leftImg: `${baseMedia}/compare/pose-before.jpg`,
+    rightImg: `${baseMedia}/compare/pose-after.jpg`,
+  },
+  {
+    id: 'sr',
+    badge: '4K 两倍超分 · p02 Real-ESRGAN',
+    title: '1080p 原片双三次放大 vs 自研 RRDBNet 4K 超分',
+    metric: '1920×1080 → 3840×2160（FP16）',
+    desc: '无 basicsr 依赖手写 23 块 RRDBNet，前端按实测下载带宽（>4 MB/s）停顿后自动静默升级 4K，路灯灯杆与树冠边缘显著锐化。',
+    leftLabel: '1080p 双三次 2×',
+    rightLabel: 'Real-ESRGAN 4K',
+    leftImg: `${baseMedia}/compare/sr-1080p.jpg`,
+    rightImg: `${baseMedia}/compare/sr-4k.jpg`,
+  },
+  {
+    id: 'inpaint',
+    badge: '动态车辆双策略 · p03 vs p06',
+    title: 'LaMa 动态物去车补洞 vs 分路段保留原片车辆',
+    metric: '4,979 帧去车 · seg1/3 原片保留',
+    desc: 'p03 对占画面 ≤6% 的车辆做 LaMa 补洞与 Telea 逆深度修复；p06 针对业务需求在去程第 2 段与回程第 4 段逐字节恢复原片与原始深度。',
+    leftLabel: 'p06 保留原片车辆',
+    rightLabel: 'p03 LaMa 补洞版',
+    leftImg: `${baseMedia}/compare/veh-keep.jpg`,
+    rightImg: `${baseMedia}/compare/veh-inpaint.jpg`,
+    initPos: 74,
+  },
+  {
+    id: 'gs',
+    badge: '架构转向实证 · e04 3DGS',
+    title: '单前摄原片真值 vs 3DGS 高斯渲染边界',
+    metric: '35 块中位 PSNR 18.93 dB（3× 预算不变）',
+    desc: '远景楼群与指路牌经 DA3 深度钉住保持清晰，但近处路面与路侧树冠因前向小视差难以收敛——用实测数据驱动主画面转向深度网格街景。',
+    leftLabel: '1080p 原片真值',
+    rightLabel: '3DGS 留出视角渲染',
+    leftImg: `${baseMedia}/compare/gs-gt.jpg`,
+    rightImg: `${baseMedia}/compare/gs-render.jpg`,
+  },
+];
+---
+
+<BaseLayout
+  title="端口 8827 作品集展示 · 单前摄城市街景漫游与三维高斯"
+  description="单目前向行车录像 8 km 城市级重建作品集展示：含道路现场复核工作台、Mapillary 式 4K 深度网格街景漫游、Spark 2.3.1 实时 3DGS 自由飞行与 SDF 擦除实录 Demo。"
+  progress
+>
+  <div class="showcase-wrap">
+    <!-- ==================== HERO ==================== -->
+    <header class="hero rise" style="--i:0">
+      <div class="hero-meta">
+        <span class="pill-accent">PORTFOLIO SHOWCASE · PORT 8827</span>
+        <span class="pill-soft">Monocular 3D Reconstruction · WebGL2 · 3DGS</span>
+      </div>
+      <h1>单前摄城市街景漫游与三维高斯场景</h1>
+      <p class="hero-lede">
+        仅依赖<strong>单个前向 1080p 行车记录仪录像</strong>（无激光雷达、无多目环视），构建覆盖 <strong>7.99 km（5 路段 · 5,242 节点）</strong>的城市道路数字孪生系统——集<strong>道路现场复核工作台</strong>、<strong>Mapillary 式 4K 深度网格街景漫游</strong>与<strong>Spark 2.3.1 实时三维高斯自由探索</strong>于一体。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href={withBase('/internship-8827/')}>阅读完整源码级深度报告 →</a>
+        <a class="btn ghost" href="#compare">交互式效果卷帘对比 ↓</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>返回实习专栏</a>
+      </div>
+    </header>
+
+    <!-- ==================== HERO VIDEO THEATER ==================== -->
+    <section class="theater rise" style="--i:1" aria-label="全功能实机录屏 Demo">
+      <div class="video-shell">
+        <video
+          id="hero-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster={`${baseMedia}/demo-poster.jpg`}
+        >
+          <source src={`${baseMedia}/demo-hero.mp4`} type="video/mp4" />
+          你的浏览器不支持 HTML5 视频播放。
+        </video>
+      </div>
+      <div class="chapter-bar" role="group" aria-label="Demo 章节跳转">
+        <span class="chapter-label">实机录屏章节跳转</span>
+        <button type="button" class="chap-btn on" data-seek="0">01 道路现场复核工作台 · 0:00</button>
+        <button type="button" class="chap-btn" data-seek="11">02 3D 深度网格街景漫游 · 0:11</button>
+        <button type="button" class="chap-btn" data-seek="24">03 Spark 3DGS 自由飞行 &amp; SDF 擦除 · 0:24</button>
+      </div>
+      <p class="theater-note">
+        以上为服务器 <code>xs</code> 线上端口 8827 的真实 WebGL2 硬件加速录屏（1280×720 @ 30fps，无任何后期加速或静态摆拍）。
+      </p>
+    </section>
+
+    <!-- ==================== KPI STRIP ==================== -->
+    <section class="kpi-grid rise" style="--i:2" aria-label="核心实测指标">
+      {kpis.map((k) => (
+        <div class="kpi-card">
+          <div class="kpi-val">{k.val}</div>
+          <div class="kpi-label">{k.label}</div>
+          <div class="kpi-sub">{k.sub}</div>
+        </div>
+      ))}
+    </section>
+
+    <!-- ==================== SECTION 1: THREE LIVE MODES ==================== -->
+    <section class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">01 / Live Capabilities</p>
+        <h2>三大核心视图与实时交互能力</h2>
+        <p class="sec-desc">从严谨的业务复核，到原片级清晰的深度网格漫游，再到可自由飞越与实时编辑的三维高斯场景，全部运行在零第三方后端依赖的纯浏览器 WebGL2 环境中。</p>
+      </div>
+
+      <div class="feature-stack">
+        <!-- Feature 1 -->
+        <article class="feature-row rise" style="--i:1">
+          <div class="feature-media">
+            <video autoplay loop muted playsinline controls preload="metadata" poster={`${baseMedia}/demo-poster.jpg`}>
+              <source src={`${baseMedia}/clip-workbench.mp4`} type="video/mp4" />
+            </video>
+          </div>
+          <div class="feature-body">
+            <span class="f-tag" data-tone="terra">入口一 · 道路现场复核工作台</span>
+            <h3>沿线定位、病害叠加与前后实拍双屏对照</h3>
+            <p>面向巡查复核场景，默认加载 5 路段 5,242 个位置节点，支持按帧 / 5 m / 10 m 连续播放、里程滑块与轨迹地图联动定位。</p>
+            <ul>
+              <li><strong>像素级 2D 证据叠加</strong>：直接消费 <code>.o.png</code> 与 <code>.o.json</code>，消除 3D 反投偏移，点击检出框即定位右侧证据详情。</li>
+              <li><strong>±10/20 m 前后双屏对照</strong>：一键展开同路段前后位置实拍对比，辅助人工甄别遮挡与疑似误检。</li>
+              <li><strong>本地复核闭环</strong>：支持标记「待核对 / 已核对 / 疑似误检」并导出结构化复核记录。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Feature 2 -->
+        <article class="feature-row reverse rise" style="--i:2">
+          <div class="feature-media">
+            <video autoplay loop muted playsinline controls preload="metadata" poster={`${baseMedia}/demo-poster.jpg`}>
+              <source src={`${baseMedia}/clip-street-roam.mp4`} type="video/mp4" />
+            </video>
+          </div>
+          <div class="feature-body">
+            <span class="f-tag" data-tone="sky">入口二 · 街景 3D 深度网格漫游</span>
+            <h3>Mapillary 式平滑推进、6-DoF 局部视差与 4K 超分</h3>
+            <p>每个节点复用单份 <code>378×210</code> 网格，在 GLSL 顶点着色器中解码 16-bit 厘米级深度贴图并沿射线位移，实现原片级清晰度与三维立体推进感。</p>
+            <ul>
+              <li><strong>无重影平滑过渡</strong>：前 70% 时间在当前深度网格内真实移动相机，后 30% Smoothstep 淡入下一帧，彻底告别双影。</li>
+              <li><strong>拉丝剪除与视场渐暗</strong>：片元着色器以 <code>fwidth(vD) &gt; 0.14·vD</code> 剪除深度断层拉丝；转头时用身后 3 帧补边并叠加 FOV 渐暗。</li>
+              <li><strong>三级缓存与 SHA-256 校验</strong>：64 MiB 内存热缓存 + IndexedDB 全段缓存 + 每动画帧 1 节点 GPU 上传，支持停顿后静默升级 4K 超分。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Feature 3 -->
+        <article class="feature-row rise" style="--i:3">
+          <div class="feature-media">
+            <video autoplay loop muted playsinline controls preload="metadata">
+              <source src={`${baseMedia}/clip-3dgs-fly.mp4`} type="video/mp4" />
+            </video>
+          </div>
+          <div class="feature-body">
+            <span class="f-tag" data-tone="teal">入口三 · Spark 2.3.1 实时 3DGS 与在线编辑</span>
+            <h3>流式装卸 2,777 万高斯、球形 SDF 实时擦除与 3D 测距</h3>
+            <p>全线 35 块（核心 ≤240 m）采用 <code>gsplat 1.5.3</code> 抗锯齿光栅化、3 阶球谐与 MCMC 致密化训练，按 <code>61.3 字节/高斯</code> SuperSplat 压缩导出。</p>
+            <ul>
+              <li><strong>ENU 原样导出保球谐</strong>：规避坐标旋转未同步旋转 SH 导致的色块错乱，浏览器仅对 <code>SplatMesh</code> 绕 X 轴转 -90°。</li>
+              <li><strong>按里程流式装卸</strong>：自动加载身后 60 m 至前方 400 m 最多 3 块，配合 128 MiB <code>SplatPreloadCache</code>。</li>
+              <li><strong>实时 SDF 擦除与 3D 测距</strong>：基于 Spark <code>SplatEditSdf</code> 球形软边乘算擦除，支持撤销、标点/画线/画面与持久化回写。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: INTERACTIVE COMPARE SLIDERS ==================== -->
+    <section class="section" id="compare">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">02 / Interactive Comparisons</p>
+        <h2>核心算法突破 · 拖动卷帘直观对比</h2>
+        <p class="sec-desc">按住下方任意画面中间的滑块左右拖动，亲自核验两轮位姿闭环精化、4K 超分、动态车处理以及 3DGS 清晰度边界的真实服务器中间产物。</p>
+      </div>
+
+      <div class="cmp-grid">
+        {comparisons.map((c, idx) => (
+          <article class="cmp-card rise" style={`--i:${idx % 4}`}>
+            <div class="cmp-stage" data-compare style={`--pos: ${c.initPos ?? 50}%`}>
+              <img class="cmp-img cmp-right" src={c.rightImg} alt={c.rightLabel} loading="lazy" draggable="false" />
+              <div class="cmp-left-wrap">
+                <img class="cmp-img cmp-left" src={c.leftImg} alt={c.leftLabel} loading="lazy" draggable="false" />
+              </div>
+              <span class="cmp-lbl left">{c.leftLabel}</span>
+              <span class="cmp-lbl right">{c.rightLabel}</span>
+              <div class="cmp-divider" aria-hidden="true">
+                <span class="cmp-knob">⇆</span>
+              </div>
+              <input
+                type="range"
+                class="cmp-range"
+                min="0"
+                max="100"
+                value={c.initPos ?? 50}
+                aria-label={`拖动对比：${c.leftLabel} 与 ${c.rightLabel}`}
+              />
+            </div>
+            <div class="cmp-meta">
+              <div class="cmp-top">
+                <span class="cmp-badge">{c.badge}</span>
+                <span class="cmp-metric">{c.metric}</span>
+              </div>
+              <h3>{c.title}</h3>
+              <p>{c.desc}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: ARCHITECTURE & QUANTITATIVE RESULTS ==================== -->
+    <section class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">03 / Architecture &amp; Benchmarks</p>
+        <h2>双主线全链路架构与全线 35 块量化实测</h2>
+        <p class="sec-desc">从 <code>e00</code> 抽帧去畸变到 <code>q01–q07</code> 离线 DIS 光流闭环，再到 <code>p01–p07</code> 街景主线与 <code>e04–e07</code> 三维高斯分支的完整数据流与实测结果。</p>
+      </div>
+
+      <figure class="arch-fig rise" style="--i:1">
+        <img src={`${baseDeep}/pipeline-architecture.svg`} alt="端口 8827 双主线全链路架构图" loading="lazy" />
+        <figcaption>端口 8827 全链路架构：共享前置底座（左）+ 离线光流位姿精化闭环（下）+ 街景照片主线与 3DGS 双分支（中）+ 标准库服务与双前端视图（右）。</figcaption>
+      </figure>
+
+      <figure class="arch-fig dark-fig rise" style="--i:2">
+        <img src={`${baseDeep}/11_chunks_psnr_and_gaussians.png`} alt="全线 35 个 3DGS 分块实测留出 PSNR 与高斯数量" loading="lazy" />
+        <figcaption>全线 35 个 3DGS 分块实测指标：留出帧校色 PSNR 中位 18.93 dB（16.69–21.64 dB），总导出 27,771,312 个高斯（1,702.2 MB 压缩 PLY），标记 KV 为回程第 4 段保留车辆重训块。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION 4: ENGINEERING RIGOR ==================== -->
+    <section class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">04 / Engineering Decisions</p>
+        <h2>为什么这个项目值得放进作品集？</h2>
+      </div>
+      <div class="insight-grid">
+        <div class="insight-card rise" style="--i:1">
+          <span class="ins-no">01</span>
+          <h3>用可控消融实验驱动架构转向</h3>
+          <p>没有盲目迷信 3DGS：用 <code>g0_01</code> 三倍预算对照实验（30k 步 / 300 万高斯 → PSNR 仍为 20.07 dB）证伪“算力不足”假设，定位到单前摄斜视基线的物理上限，果断将主画面切换为 Mapillary 式深度网格街景，实现清晰度跃升。</p>
+        </div>
+        <div class="insight-card rise" style="--i:2">
+          <span class="ins-no">02</span>
+          <h3>先建离线评测标尺，再做两轮闭环精化</h3>
+          <p>编写与 WebGL 渲染等价的 <code>q01_eval.py</code>（逆向重采样 + DIS 边缘光流），30 秒量化全线错位；先后通过 SLERP 刚体改正（<code>33.6 → 1.8 px</code>）与光流增益闭合差均摊（<code>246.4 → 54.6 px</code>），每一步都有前后对比图与数字背书。</p>
+        </div>
+        <div class="insight-card rise" style="--i:3">
+          <span class="ins-no">03</span>
+          <h3>全栈工程化与源码级诚实审计</h3>
+          <p>从 PyTorch 手写 23 块 RRDBNet、CUDA EP 显存限额、ENU 原样导出保 3 阶球谐，到零依赖后端 <code>.gzip</code> mtime 强校验与局域网纯 JS SHA-256 缓存；并在深度报告中坦诚给出 10 项带精确行号的边界与修复建议。</p>
+        </div>
+      </div>
+
+      <div class="bottom-cta rise" style="--i:4">
+        <div>
+          <h3>想继续看每一行源码、数学推导与完整中间产物？</h3>
+          <p>技术深度报告涵盖 Stage 0–8 全部公式、真实矩阵、张量统计与 10 项源码级核查结论。</p>
+        </div>
+        <a class="btn primary" href={withBase('/internship-8827/')}>进入 8827 源码级深度报告 →</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initShowcase() {
+    // 1. Hero chapter seek buttons
+    const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+    const chapBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.chap-btn'));
+    if (video && chapBtns.length) {
+      chapBtns.forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const t = Number(btn.dataset.seek ?? 0);
+          video.currentTime = t;
+          video.play().catch(() => {});
+          chapBtns.forEach((b) => b.classList.toggle('on', b === btn));
+        });
+      });
+      if (!video.dataset.bound) {
+        video.dataset.bound = '1';
+        video.addEventListener('timeupdate', () => {
+          const cur = video.currentTime;
+          let active = chapBtns[0];
+          for (const b of chapBtns) {
+            if (cur >= Number(b.dataset.seek ?? 0) - 0.25) active = b;
+          }
+          chapBtns.forEach((b) => b.classList.toggle('on', b === active));
+        });
+      }
+    }
+
+    // 2. Interactive before/after comparison sliders
+    document.querySelectorAll<HTMLElement>('[data-compare]').forEach((stage) => {
+      const range = stage.querySelector<HTMLInputElement>('.cmp-range');
+      if (!range || range.dataset.bound) return;
+      range.dataset.bound = '1';
+      const setPos = (val: number) => {
+        const clamped = Math.max(0, Math.min(100, val));
+        stage.style.setProperty('--pos', `${clamped}%`);
+        range.value = String(clamped);
+      };
+      range.addEventListener('input', () => setPos(Number(range.value)));
+    });
+  }
+
+  initShowcase();
+  document.addEventListener('astro:after-swap', initShowcase);
+</script>
+
+<style>
+  .showcase-wrap {
+    width: min(100% - 2.4rem, 72rem);
+    margin-inline: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    max-width: 54rem;
+    margin-bottom: 2rem;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .9rem;
+  }
+  .pill-accent, .pill-soft {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    letter-spacing: .05em;
+    padding: .22em .65em;
+    border-radius: 3px;
+  }
+  .pill-accent {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .pill-soft {
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+    line-height: 1.2;
+    margin-bottom: .9rem;
+  }
+  .hero-lede {
+    font-size: 1.04rem;
+    line-height: 1.82;
+    color: var(--ink-soft);
+    margin-bottom: 1.4rem;
+  }
+  .hero-lede strong { color: var(--ink); font-weight: 600; }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .58rem 1.15rem;
+    font-size: .92rem;
+    font-weight: 600;
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--lift-1);
+  }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
+  .btn.ghost {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+  /* ---------- Hero Theater ---------- */
+  .theater {
+    margin-bottom: 2.2rem;
+  }
+  .video-shell {
+    background: #0d1117;
+    border: 1px solid var(--rule-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--lift-3);
+    aspect-ratio: 16 / 9;
+  }
+  .video-shell video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #0d1117;
+  }
+  .chapter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .85rem;
+  }
+  .chapter-label {
+    font-size: .78rem;
+    font-family: var(--font-mono);
+    color: var(--ink-faint);
+    margin-right: .3rem;
+  }
+  .chap-btn {
+    font: inherit;
+    font-size: .82rem;
+    padding: .34rem .75rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .chap-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .chap-btn.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .theater-note {
+    margin-top: .6rem;
+    font-size: .82rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- KPI Grid ---------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: 3.6rem;
+  }
+  .kpi-card {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1rem 1rem .95rem;
+    box-shadow: var(--lift-1);
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: .3rem;
+  }
+  .kpi-label { font-size: .86rem; font-weight: 600; color: var(--ink); }
+  .kpi-sub { font-size: .76rem; color: var(--ink-faint); margin-top: .2rem; line-height: 1.45; }
+
+  /* ---------- Sections ---------- */
+  .section { margin-bottom: 4.2rem; }
+  .sec-head { max-width: 48rem; margin-bottom: 1.8rem; }
+  .kicker { font-size: 1.45rem; margin-bottom: .1rem; }
+  .sec-head h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: .5rem; }
+  .sec-desc { color: var(--ink-soft); font-size: .96rem; line-height: 1.78; }
+
+  /* ---------- Feature Rows ---------- */
+  .feature-stack { display: grid; gap: 2rem; }
+  .feature-row {
+    display: grid;
+    grid-template-columns: 1.22fr 1fr;
+    gap: 1.8rem;
+    align-items: center;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: var(--lift-2);
+  }
+  .feature-row.reverse .feature-media { order: 2; }
+  .feature-media {
+    background: #0d1117;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    aspect-ratio: 16 / 9;
+  }
+  .feature-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .feature-body { padding: .35rem .25rem; }
+  .f-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 600;
+    padding: .18em .6em;
+    border-radius: 3px;
+    margin-bottom: .65rem;
+  }
+  .f-tag[data-tone='terra'] { background: color-mix(in srgb, var(--sw-clay) 45%, var(--paper-card)); color: var(--ink); }
+  .f-tag[data-tone='sky']   { background: color-mix(in srgb, var(--sw-sky) 45%, var(--paper-card)); color: var(--ink); }
+  .f-tag[data-tone='teal']  { background: color-mix(in srgb, var(--sw-moss) 45%, var(--paper-card)); color: var(--ink); }
+  .feature-body h3 { font-size: 1.26rem; margin-bottom: .55rem; }
+  .feature-body p { font-size: .92rem; color: var(--ink-soft); line-height: 1.72; margin-bottom: .75rem; }
+  .feature-body ul { padding-left: 1.1rem; display: grid; gap: .45rem; font-size: .88rem; color: var(--ink-soft); line-height: 1.65; }
+  .feature-body li strong { color: var(--ink); }
+  .feature-body code, .sec-desc code, .theater-note code {
+    font-family: var(--font-mono);
+    font-size: .84em;
+    padding: .08em .35em;
+    background: var(--paper-sunk);
+    border-radius: 3px;
+  }
+
+  /* ---------- Interactive Before/After Sliders ---------- */
+  .cmp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .cmp-card {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--lift-2);
+    display: flex;
+    flex-direction: column;
+  }
+  .cmp-stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #0d1117;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .cmp-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .cmp-left-wrap {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+    pointer-events: none;
+  }
+  .cmp-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos, 50%);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(0,0,0,.6);
+    pointer-events: none;
+    transform: translateX(-1px);
+  }
+  .cmp-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    color: #111827;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(0,0,0,.45);
+  }
+  .cmp-lbl {
+    position: absolute;
+    top: 10px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: #fff;
+    background: rgba(15, 20, 28, .74);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  .cmp-lbl.left { left: 10px; }
+  .cmp-lbl.right { right: 10px; }
+  .cmp-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 3;
+  }
+  .cmp-meta { padding: 1rem 1.15rem 1.15rem; }
+  .cmp-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .4rem;
+    margin-bottom: .45rem;
+    font-family: var(--font-mono);
+    font-size: .73rem;
+  }
+  .cmp-badge { color: var(--accent); font-weight: 600; }
+  .cmp-metric { color: var(--ink-faint); }
+  .cmp-meta h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+  .cmp-meta p { font-size: .86rem; color: var(--ink-soft); line-height: 1.65; }
+
+  /* ---------- Architecture & Charts ---------- */
+  .arch-fig {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: var(--lift-2);
+    margin-bottom: 1.5rem;
+  }
+  .arch-fig.dark-fig { background: #0f131a; border-color: #252d3d; }
+  .arch-fig img { width: 100%; border-radius: 4px; }
+  .arch-fig figcaption {
+    margin-top: .75rem;
+    font-size: .84rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .arch-fig.dark-fig figcaption { color: #b5c0d0; }
+
+  /* ---------- Insights & Bottom CTA ---------- */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  .insight-card {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: var(--lift-1);
+  }
+  .ins-no {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: .45rem;
+  }
+  .insight-card h3 { font-size: 1.06rem; margin-bottom: .5rem; }
+  .insight-card p { font-size: .88rem; color: var(--ink-soft); line-height: 1.7; }
+  .insight-card code {
+    font-family: var(--font-mono);
+    font-size: .84em;
+    padding: .08em .34em;
+    border-radius: 4px;
+    background: var(--paper-wash);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .bottom-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1.5rem 1.7rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    box-shadow: var(--lift-2);
+  }
+  .bottom-cta h3 { font-size: 1.15rem; margin-bottom: .25rem; }
+  .bottom-cta p { font-size: .9rem; color: var(--ink-soft); }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-row, .feature-row.reverse { grid-template-columns: 1fr; }
+    .feature-row.reverse .feature-media { order: 0; }
+    .cmp-grid { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: 1fr; }
+  }
+</style>
