@@ -1,0 +1,419 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/notes';
+
+const base = '/internship/8824-tsr-guide';
+const videoSrc = withBase(`${base}/demo_8824_tsr_map.mp4`);
+const posterSrc = withBase(`${base}/08_map2d_overview_satellite.png`);
+
+const chapters = [
+  { time: 0.5, clock: '00:00', title: '卫星全线与三底图', desc: '2.26 km 路线、89 资产档案，卫星 / 街道 / 离线网格切换' },
+  { time: 10.2, clock: '00:10', title: '近景错开与视线', desc: '国标 SVG 图标、近邻螺旋错开引导线、0–500 m 筛选与相机视线' },
+  { time: 19.6, clock: '00:20', title: '实景检测与多帧巡检', desc: '主案例 s0907_t0002 大型蓝底指路牌检测框、特写与 33 帧胶片条' },
+  { time: 28.4, clock: '00:28', title: '25 m 局部三维点云', desc: '按需裁剪 20 万点云 + gzip 传输，Three.js 实时旋转查看蓝色门架' },
+  { time: 44.7, clock: '00:45', title: '一物一档重复核查', desc: '3 组签名校验合并留痕 + 同帧检测框 IoU 对照，拒绝按距离盲合' },
+];
+
+const kpis = [
+  { num: '749× → 4.66%', label: '单目尺度漂移压缩', sub: '31 窗 Sim(3) 位姿图 + 路面众数定尺' },
+  { num: '51% → 12%', label: '入库需复核率下降', sub: '摆脱国标尺寸先验，双几何分治重定位' },
+  { num: '89 档案 / 840 帧', label: '一物一档实景可追溯', sub: '签名校验合并 3 组重复，保留全部观测' },
+  { num: '25 m · 200k 点', label: '按需局部三维裁剪', sub: 'gzip 动态下发，免去全线 111 MB 等待' },
+];
+---
+
+<BaseLayout
+  title="8824 作品集展示：单目前视道路资产盘点与 TSR 二维地图"
+  description="单目前视道路场景下的米制位姿恢复、P1/P2 互补三维重建、双几何资产定位与 /map2d/ 卫星地图工作台实机演示。"
+>
+  <div class="demo-wrap">
+    <section class="hero rise" style="--i:0">
+      <p class="eyebrow">PORTFOLIO DEMO · PORT 8824 · SESSION 0907 (2.26 KM)</p>
+      <h1>单目前视道路资产盘点与 TSR 二维地图工作台</h1>
+      <p class="subtitle">
+        仅凭一颗前视普通单目摄像头与抓拍定位日志，完成从米制轨迹恢复、路面与离地互补三维重建，到卫星二维地图落位、多帧实景核对、25 m 局部三维联动与一物一档重复核查的端到端工程落地。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#demo-video">观看实机 Demo ↓</a>
+        <a class="btn ghost" href={withBase('/internship-8824/')}>阅读完整技术报告（含源码与公式）→</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>实习专栏全部文章</a>
+      </div>
+    </section>
+
+    <section class="kpi-grid rise" style="--i:1" aria-label="核心量化指标">
+      {kpis.map((k) => (
+        <div class="kpi-card">
+          <div class="kpi-num">{k.num}</div>
+          <div class="kpi-label">{k.label}</div>
+          <div class="kpi-sub">{k.sub}</div>
+        </div>
+      ))}
+    </section>
+
+    <section id="demo-video" class="video-section rise" style="--i:2">
+      <div class="sec-head">
+        <h2>实机操作 Demo 视频（54 秒完整流程）</h2>
+        <span class="sec-note">点击下方任意章节可直接跳转至对应功能画面</span>
+      </div>
+      <div class="video-shell">
+        <video
+          id="demoPlayer"
+          controls
+          playsinline
+          preload="metadata"
+          poster={posterSrc}
+        >
+          <source src={videoSrc} type="video/mp4" />
+          您的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+      <div class="chapters" role="group" aria-label="视频章节跳转">
+        {chapters.map((c, idx) => (
+          <button type="button" class="chap-btn" data-time={c.time} data-idx={idx}>
+            <span class="chap-clock">{c.clock}</span>
+            <strong>{c.title}</strong>
+            <small>{c.desc}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="story rise" style="--i:3">
+      <div class="sec-head">
+        <h2>两个现实硬骨头与三套量身定做的解法</h2>
+      </div>
+      <div class="story-grid">
+        <article class="story-card">
+          <span class="tag">难点</span>
+          <h3>极简硬件 × 复杂空间形态</h3>
+          <ul>
+            <li><strong>只有一颗前视单目</strong>：没有激光雷达，没有全景相机；车尾后摄朝下拍路面，拍不到路牌和信号灯；抓拍定位日志还有 38.5% 相邻坐标重复。</li>
+            <li><strong>资产跨多个高度层</strong>：标线完全贴在地上，立杆标志脚底着地、牌面悬空，信号灯与龙门架整块吊在半空。</li>
+          </ul>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 1</span>
+          <h3>先稳住轨迹和真实尺子</h3>
+          <p>
+            把 2.26 km 路线切成 31 段重叠小窗口，段内先算准相对形状，再靠车前最近路面到镜头的固定高度把每段拉回真实米制尺寸，并结合车速把跳动的 GPS 修平顺，最后只优化 31 段间的拼接关系（217 参数），将 <strong>749×</strong> 尺度漂移压回 <strong>4.66%</strong>。
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 2</span>
+          <h3>路面和空中分开建、分开算</h3>
+          <p>
+            平坦无纹理的沥青路面直接按相机高度解析反算（955 万 5 cm 体素，标线展宽仅 +6 cm）；空中牌子和杆件交给自研 300 行纯 PyTorch 平面扫描 MVS（420 万体素，误差 4.56%）。定位时贴地类求路面交点，离地类用多视角交叉三角化，入库需复核率从 <strong>51% 降至 12%</strong>。
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="tag accent">解法 3</span>
+          <h3>能随时核对真相的二维地图</h3>
+          <p>
+            资产直接落到卫星底图，近邻图标自动错开并用细线指回真实坐标；碰到极近的两条记录不靠距离盲合，而是拉出同帧照片框逐一对照，避免把同杆并排的 49t 与 14t 误合；点开任意资产按需裁出周边 25/40/80 m 局部三维点云实时旋转核验。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery rise" style="--i:4">
+      <div class="sec-head">
+        <h2>核心架构、算法机理与高清实机画面</h2>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/fig01_tsr_pipeline_overview.jpg`)} alt="8824 六阶段端到端系统架构图" loading="lazy" />
+          <figcaption>六阶段端到端系统架构：从 0907 前视录像到 8824 二维地图工作台</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/fig02_tsr_core_mechanisms.jpg`)} alt="8824 四大核心几何与系统机理图" loading="lazy" />
+          <figcaption>四大核心机理：P0 子图 Sim(3)、双几何定位、P1/P2 互补点云、证据去重与局部 3D</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/10_map2d_asset_detail_photo.png`)} alt="s0907_t0002 实景与检测详情" loading="lazy" />
+          <figcaption>实景与检测：大型蓝底门架指引标志（s0907_t0002）高清检测框、特写与 33 帧胶片条</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/11_map2d_s0907_t0002_3d.png`)} alt="s0907_t0002 25m 局部三维点云" loading="lazy" />
+          <figcaption>周边 25 m 局部三维（200,000 点）：蓝色门架牌面、横梁、车道线与观测视线清晰可辨</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-pair">
+        <figure>
+          <img src={withBase(`${base}/12_map2d_s0907_t0000_3d.png`)} alt="s0907_t0000 人行横道标志 25m 局部三维" loading="lazy" />
+          <figcaption>人行横道标志（s0907_t0000）25 m 局部三维：白色斑马线、黄网线与蓝色立杆轮廓分明</figcaption>
+        </figure>
+        <figure>
+          <img src={withBase(`${base}/13_map2d_quality_review.png`)} alt="一物一档重复核查工作台" loading="lazy" />
+          <figcaption>一物一档重复核查：3 组照片核对合并完整留痕 + 8 对待核对邻近资产左右特写对照</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cta-footer rise" style="--i:5">
+      <div>
+        <h3>想看完整的数学公式、源码片段与踩坑复盘？</h3>
+        <p>技术报告完整记录了 P0/P1/P2/asset8824 的逐行代码实现、4 个关键 Bug 修复与 2026-10-08 只读审计边界。</p>
+      </div>
+      <a class="btn primary" href={withBase('/internship-8824/')}>阅读完整技术报告 →</a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const video = document.getElementById('demoPlayer') as HTMLVideoElement | null;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.chap-btn'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!video) return;
+      const t = Number(btn.dataset.time || 0);
+      video.currentTime = t;
+      video.play().catch(() => {});
+      buttons.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  if (video) {
+    video.addEventListener('timeupdate', () => {
+      const ct = video.currentTime;
+      let activeIdx = 0;
+      buttons.forEach((b, i) => {
+        if (ct >= Number(b.dataset.time || 0) - 0.3) activeIdx = i;
+      });
+      buttons.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    });
+  }
+</script>
+
+<style>
+  .demo-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2.2rem 1.4rem 4.5rem;
+  }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--accent, #1670df);
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+    line-height: 1.22;
+    margin: 0 0 0.9rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    max-width: 780px;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    opacity: 0.86;
+    margin: 0 0 1.4rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.62rem 1.15rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary {
+    background: #1670df;
+    color: #fff;
+  }
+  .btn.ghost {
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    color: inherit;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin: 2rem 0 2.4rem;
+  }
+  .kpi-card {
+    padding: 1.1rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .kpi-num {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: #1670df;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-label {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-sub {
+    font-size: 0.8rem;
+    opacity: 0.72;
+    line-height: 1.45;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 2.6rem 0 1rem;
+  }
+  .sec-head h2 {
+    font-size: 1.35rem;
+    margin: 0;
+  }
+  .sec-note {
+    font-size: 0.85rem;
+    opacity: 0.68;
+  }
+
+  .video-shell {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    background: #0b1622;
+    box-shadow: 0 18px 48px rgba(10, 25, 47, 0.16);
+  }
+  .video-shell video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0b1622;
+  }
+
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.9rem;
+  }
+  .chap-btn {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .chap-btn:hover,
+  .chap-btn.active {
+    border-color: #1670df;
+    background: color-mix(in srgb, #1670df 10%, transparent);
+  }
+  .chap-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1670df;
+  }
+  .chap-btn strong { font-size: 0.88rem; }
+  .chap-btn small { font-size: 0.76rem; opacity: 0.74; line-height: 1.4; }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0.95rem;
+  }
+  .story-card {
+    padding: 1.15rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .story-card .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    margin-bottom: 0.5rem;
+  }
+  .story-card .tag.accent {
+    background: color-mix(in srgb, #1670df 15%, transparent);
+    color: #1670df;
+  }
+  .story-card h3 {
+    font-size: 1.02rem;
+    margin: 0 0 0.5rem;
+  }
+  .story-card p, .story-card li {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    opacity: 0.86;
+    margin: 0;
+  }
+  .story-card ul {
+    padding-left: 1.1rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .fig-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+  .fig-pair figure {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .fig-pair img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .fig-pair figcaption {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+    opacity: 0.78;
+    line-height: 1.45;
+  }
+
+  .cta-footer {
+    margin-top: 2.6rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, #1670df 35%, transparent);
+    background: color-mix(in srgb, #1670df 7%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .cta-footer h3 { margin: 0 0 0.3rem; font-size: 1.08rem; }
+  .cta-footer p { margin: 0; font-size: 0.88rem; opacity: 0.82; }
+</style>
