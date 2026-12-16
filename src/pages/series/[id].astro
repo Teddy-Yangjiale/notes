@@ -60,6 +60,16 @@ const span = notes.length
         <a class="sb-btn" href={withBase('/showcase/8827/')}>打开作品展示页 →</a>
       </section>
     )}
+    {series.id === 'internship' && (
+      <section class="showcase-banner rise" style="--i:3">
+        <div>
+          <span class="sb-pill">PORTFOLIO DEMO · PORT 8091</span>
+          <h2>无人机航测三维重建、点图联动与跨天视觉定位 · 作品展示页</h2>
+          <p>观看端口 8091 五幕高清实机录屏（高坑水库 319 张三维重建、3.2 ms 点图联动与 WebGL2 GPU BVH 贴合、跨天反飞 177.4° 重定位与 3D 框量测、MapLibre-GL 卫星叠加），并拖动卷帘直击 8091 vs 8090 画质对照。</p>
+        </div>
+        <a class="sb-btn" href={withBase('/showcase/8091/')}>打开 8091 展示页 →</a>
+      </section>
+    )}
     {series.id === 'papers' && <section>
       <h2>岗位阅读清单</h2>
       <p>{catalog.length} 份原文，{catalog.filter(p => p.article).length} 篇已有独立精读。同一篇可以从多个方向进入。</p>

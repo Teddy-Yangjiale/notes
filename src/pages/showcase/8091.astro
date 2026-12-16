@@ -1,0 +1,989 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/notes';
+
+const base = withBase('/internship/8091');
+
+const chapters = [
+  {
+    seek: 0,
+    clock: '00:00',
+    title: '01 实景三维与多视图',
+    desc: '高坑水库 319 张 472K 面自由环绕，纹理 / 白模 / 线框实时切换',
+  },
+  {
+    seek: 18.55,
+    clock: '00:19',
+    title: '02 点图联动与 GPU 贴合',
+    desc: '点击三维坝面 3.2 ms 查回原片红点，WebGL2 无栈 GPU BVH 贴合裁切',
+  },
+  {
+    seek: 34.07,
+    clock: '00:34',
+    title: '03 跨天定位与 3D 量测',
+    desc: '11-08 反飞 177.4° 航片精定位（0.998 px）+ 空中双相机对比 + 二维框反投 3D 面积',
+  },
+  {
+    seek: 57.15,
+    clock: '00:57',
+    title: '04 卫星底图 3D 叠加',
+    desc: '324,923 顶点 UTM→WGS-84 实时配准 MapLibre-GL 卫星影像与透明度对比',
+  },
+  {
+    seek: 68.67,
+    clock: '01:09',
+    title: '05 DOM/DSM 与 GPU 调度',
+    desc: '5 cm DOM、10 cm DSM 成果与 2× RTX 5080 + 2× RTX 5090 防碰撞遥测',
+  },
+];
+
+const kpis = [
+  {
+    val: '1.24% vs 81.83%',
+    label: '同源高坑 319 张近黑面积',
+    sub: '8091 vs 8090 对比 · GLB 体积 34.3 vs 180.7 MiB',
+  },
+  {
+    val: '3.2 ms / 11.57 ms',
+    label: '点图联动实时查图延迟',
+    sub: 'Brown 40 步阻尼牛顿逆解 · 误差 7.75e-9 px',
+  },
+  {
+    val: '0.998 px',
+    label: '跨天反飞 177.4° 留出误差',
+    sub: '41 个空间分块留出点 · 总耗时 9.58 s',
+  },
+  {
+    val: '4× GPU 零碰撞',
+    label: '共享无 Docker 服务器调度',
+    sub: '2× RTX 5080 + 2× RTX 5090 · 20 s 空闲门限',
+  },
+  {
+    val: '16 测区实跑',
+    label: '49–984 张 M3E 水库堤防',
+    sub: '5 cm DOM · 10 cm DSM · ECEF 三维量测',
+  },
+];
+
+const comparisons = [
+  {
+    id: 'vs8090',
+    badge: '同源高坑水库 319 张 · 实测画质对照',
+    title: '端口 8090 旧链路 vs 端口 8091 重构链路（同一批原片）',
+    metric: '近黑空洞面积 81.83% → 1.24% · 模型体积 180.7 MiB → 34.3 MiB',
+    desc: '同一批高坑水库 319 张 DJI M3E 航拍原片，8090 链路出现大面积暗黑退化与 5.3× 冗余面数；8091 经 CUDA OpenMVS 2.4 稠密参数修正、泊松网格与 56 张图集贴图后，有效覆盖面积提升至 109,926.5 m²，坝坡、道路与竹林清晰可辨。',
+    leftLabel: '8090 基线 · 81.83% 近黑 · 180.7 MiB',
+    rightLabel: '8091 成品 · 1.24% 近黑 · 34.3 MiB',
+    leftImg: `${base}/10_recon319_8090_oblique_texture.png`,
+    rightImg: `${base}/05_gaokeng319_oblique_texture.png`,
+    initPos: 50,
+  },
+  {
+    id: 'geomtex',
+    badge: '几何骨架 vs 多图集纹理 · 472,485 面',
+    title: '泊松三维几何白模 vs 56 张贴图实景网格',
+    metric: '无损 Z-up→Y-up GLB 归一 · 不重编码 Draco BIN',
+    desc: '左图为去纹理泊松白模，可直观检验堤坝边坡、溢洪道与山体地形连续性；右图为 mvs_texturing 56 图集投影结果，通过根节点静态旋转四元数完成 UTM Z-up 到 Three.js Y-up 的零损转换。',
+    leftLabel: '泊松几何白模 · 472K 面',
+    rightLabel: '56 图集真实贴图',
+    leftImg: `${base}/06_gaokeng319_oblique_geometry.png`,
+    rightImg: `${base}/05_gaokeng319_oblique_texture.png`,
+    initPos: 46,
+  },
+];
+
+const pillars = [
+  {
+    no: '01',
+    tag: 'SYSTEMS · CUDA & C++',
+    title: '无 Docker 四卡防碰撞调度与 CUDA OpenMVS 2.4 劫持',
+    points: [
+      '宿主机无 Docker 与免密 sudo，基于 rootless udocker/proot 拉起 4 路持久化 GPU Worker（独立 16 核 taskset + UDP 6500..6503 进度隔离补丁）。',
+      'app/gpu.py 每 5 s 扫描 NVML，要求 20 s 连续空闲 + 0 计算进程 + RTX 5090 优先 UUID 绑定，并执行 RAM max(24, 0.075N)+24 GiB 与 Disk 8x+20 GiB 双门限防 OOM。',
+      'scripts/densify_gpu.py 拦截容器内 CPU DensifyPointCloud 改调 CUDA OpenMVS 2.4.0，外卡进程进入时自动让路；配套 C++ odm_ply_views.cpp 解析 MVSI 并用 12 字节 memcmp(XYZ) 零误差补齐 uint8 views。',
+    ],
+  },
+  {
+    no: '02',
+    tag: 'GRAPHICS · WEBGL2 BVH',
+    title: '双端精确点图联动：Brown 阻尼牛顿逆解 + 无栈 GPU BVH',
+    points: [
+      'app/point_photo.py 导出绑定 model_sha256 的 cameras.json v2，防止模型覆盖后相机错配。',
+      '浏览器 Web Worker 对 5 参 Brown 畸变多项式做雅可比单调性校验 + 40 步阻尼牛顿反解（OpenCV 交叉最大误差 7.75e-9 px），结合 CPU BVH 遮挡检测实现 3.2–11.57 ms 查回全部可见原片。',
+      'photo-bvh.js 将 47 万面 BVH 打包进 RGBA Float32 DataTexture，着色器内以无栈先序遍历 + Woop-Benthin-Wald 水密射线求交实现原片实时贴合与自遮挡裁切。',
+    ],
+  },
+  {
+    no: '03',
+    tag: 'VISION · CROSS-DAY LOCALIZATION',
+    title: '跨天反飞 177.4° 新航片重定位（crossday-mesh-pnp-3）',
+    points: [
+      '用 8,000 采样顶点 3D 视锥重叠率筛选参考航片，按 15° 桶旋正后用 SuperPoint(4096) + LightGlue + USAC_MAGSAC 抵御跨天光照与近 180° 反飞视角差。',
+      'Embree 射线将参考像素抬升为三维点，经双层多视一致（0.25 m / 0.30 m）与 4 px NMS 过滤后，以 8×6 空间分块留出 + EPnP/LM + σ=10 m GPS Huber 软先验精解位姿并过 9 项硬门限。',
+      '11-08 复拍航片定位到 11-09 模型实测：反飞 177.4°、41 个留出点中位重投影误差 0.998 px、总耗时 9.58 s，彻底修正 5.08 m 原始 EXIF 水平漂移。',
+    ],
+  },
+  {
+    no: '04',
+    tag: 'GEOSPATIAL · CESIUM & MAPLIBRE',
+    title: '无损坐标链、卫星底图 3D 叠加与二维框三维量测',
+    points: [
+      '全链严格贯通五套坐标系（WGS-84 / UTM 50N / OpenSfM ENU / glTF Y-up / ECEF），拒绝凭包围盒猜测 EPSG。',
+      'MapLibre-GL 卫星底图实时解码 324,923 个 GLB 顶点并做 UTM→WGS-84 投影配准，支持透明度滑动核验与俯视/倾斜切换。',
+      '常驻进程 scripts/cesium_helper.py 以 ±50 m 中心差分数值雅可比构造 4×4 ECEF model_matrix（含子午线收敛角 γ 补偿），支持像素反投三维坐标及检测框实时三维尺寸与斜坡面积量测。',
+    ],
+  },
+];
+
+const gallery = [
+  {
+    src: `${base}/01_gaokeng319_raw_inputs.jpg`,
+    title: '原始航拍输入样本（高坑水库）',
+    cap: 'DJI M3E 5280×3956 原始 JPEG 航片与 EXIF/XMP/RTK 元数据，共 319 张。',
+  },
+  {
+    src: `${base}/02_gaokeng319_orthophoto_preview.png`,
+    title: '5 cm 分辨率 DOM 数字正射影像',
+    cap: 'UTM 50N 地理参考正射成图，坝顶道路、田埂与水岸线边界锐利无重影。',
+  },
+  {
+    src: `${base}/03_gaokeng319_dsm_preview.png`,
+    title: '10 cm 分辨率 DSM 数字表面模型',
+    cap: '真实地形起伏与坝体高程梯度可视化，可直接用于库区土方与坡度分析。',
+  },
+  {
+    src: `${base}/07_gaokeng319_texture_atlas.jpg`,
+    title: 'mvs_texturing 高清纹理图集',
+    cap: '56 张独立 UV 纹理图集之一，保留堤坝护坡与植被细节。',
+  },
+  {
+    src: `${base}/08_crossday_loc_matches.jpg`,
+    title: '跨天反飞 177.4° 特征匹配内点检查图',
+    cap: '11-08 复拍航片 vs 11-09 参考航片：153 内点、41 留出点中位 0.998 px。',
+  },
+  {
+    src: `${base}/09_weikeng75_oblique_texture.png`,
+    title: '跨测区泛化实测：尾坑水库（75 张）',
+    cap: '线上 16 个已完成测区之一，验证流水线在不同地形与航片规模下的稳定性。',
+  },
+];
+---
+
+<BaseLayout
+  title="端口 8091 作品集展示 · 无人机航测三维重建、点图联动与跨天视觉定位"
+  description="端口 8091（UAV3D · ODM 重建工作台）完整作品集展示页：76 秒实机录屏 Demo、8091 vs 8090 交互式画质卷帘、四大自研底层工程机制与实拍产物画廊。"
+  progress
+>
+  <div class="showcase-wrap">
+    <!-- ==================== HERO ==================== -->
+    <header class="hero rise" style="--i:0">
+      <div class="hero-meta">
+        <span class="pill-accent">PORTFOLIO SHOWCASE · PORT 8091</span>
+        <span class="pill-soft">UAV Photogrammetry · CUDA OpenMVS 2.4 · WebGL2 GPU BVH · LightGlue</span>
+      </div>
+      <h1>无人机航测三维重建、点图联动与跨天视觉定位工作台</h1>
+      <p class="hero-lede">
+        面向无 Docker 共享四卡服务器（<code>2× RTX 5080 + 2× RTX 5090</code>），从底层打通无人机航拍静态重建全链路——涵盖<strong>四卡防碰撞 GPU 调度</strong>、<strong>CUDA OpenMVS 2.4 劫持与 C++ PLY 视图修补</strong>、<strong>WebGL2 无栈 GPU BVH 双端精确点图联动</strong>、<strong>跨天反飞 177.4° 新航片视觉重定位（0.998 px）</strong>与<strong>卫星底图 3D 地理叠加量测</strong>，已在 16 个真实水库/堤防测区完成端到端生产交付。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href={withBase('/internship-8091/')}>阅读完整代码与公式深度报告 →</a>
+        <a class="btn ghost" href="#compare">8091 vs 8090 交互式画质卷帘 ↓</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>返回实习专栏</a>
+      </div>
+    </header>
+
+    <!-- ==================== HERO VIDEO THEATER ==================== -->
+    <section id="demo-video" class="theater rise" style="--i:1" aria-label="端口 8091 实机操作演示">
+      <div class="video-shell">
+        <video
+          id="hero-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster={`${base}/demo_poster.jpg`}
+        >
+          <source src={`${base}/demo_8091.mp4`} type="video/mp4" />
+          您的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+      <div class="chapter-grid" role="group" aria-label="Demo 章节跳转">
+        {chapters.map((c, idx) => (
+          <button
+            type="button"
+            class:list={['chap-card', { on: idx === 0 }]}
+            data-seek={c.seek}
+            data-idx={idx}
+          >
+            <div class="chap-top">
+              <span class="chap-clock">{c.clock}</span>
+              <strong>{c.title}</strong>
+            </div>
+            <span class="chap-desc">{c.desc}</span>
+          </button>
+        ))}
+      </div>
+      <p class="theater-note">
+        以上为服务器 <code>xs</code> 线上端口 8091 的真实 WebGL2 硬件加速录屏（1600×900 @ 30fps，高坑水库 319 张实景作业，全程真实交互无后期加速）。点击上方任意章节卡片可精确跳转。
+      </p>
+    </section>
+
+    <!-- ==================== KPI STRIP ==================== -->
+    <section class="kpi-grid rise" style="--i:2" aria-label="核心实测量化指标">
+      {kpis.map((k) => (
+        <div class="kpi-card">
+          <div class="kpi-val">{k.val}</div>
+          <div class="kpi-label">{k.label}</div>
+          <div class="kpi-sub">{k.sub}</div>
+        </div>
+      ))}
+    </section>
+
+    <!-- ==================== INTERACTIVE BEFORE/AFTER SLIDERS ==================== -->
+    <section id="compare" class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">01 / Visual Verification</p>
+        <h2>同源数据实拍对照：拖动卷帘直接核验画质与几何</h2>
+        <p class="sec-desc">
+          不靠口头形容“画质更好”，直接将同一批高坑水库 319 张 M3E 原片在端口 8090 与 8091 下的实测渲染，以及 8091 的泊松几何白模与贴图网格对齐叠放，左右拖动滑杆逐像素对比。
+        </p>
+      </div>
+
+      <div class="compare-grid">
+        {comparisons.map((cmp, idx) => (
+          <article class="cmp-card rise" style={`--i:${idx + 1}`}>
+            <div class="cmp-head">
+              <span class="cmp-badge">{cmp.badge}</span>
+              <h3>{cmp.title}</h3>
+              <p class="cmp-metric">{cmp.metric}</p>
+            </div>
+            <div class="slider-box" data-slider data-init={cmp.initPos}>
+              <img class="img-right" src={cmp.rightImg} alt={cmp.rightLabel} loading="lazy" />
+              <div class="img-left-wrap" style={`clip-path: inset(0 ${100 - cmp.initPos}% 0 0);`}>
+                <img class="img-left" src={cmp.leftImg} alt={cmp.leftLabel} loading="lazy" />
+              </div>
+              <span class="tag-l">{cmp.leftLabel}</span>
+              <span class="tag-r">{cmp.rightLabel}</span>
+              <div class="divider" style={`left: ${cmp.initPos}%;`} aria-hidden="true">
+                <span class="knob">⇄</span>
+              </div>
+              <input
+                type="range"
+                class="slider-range"
+                min="0"
+                max="100"
+                value={cmp.initPos}
+                aria-label={`对比卷帘：${cmp.title}`}
+              />
+            </div>
+            <p class="cmp-desc">{cmp.desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== ARCHITECTURE & CORE MECHANISMS ==================== -->
+    <section class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">02 / Architecture &amp; Mechanisms</p>
+        <h2>六阶段端到端架构与四大底层自研机制</h2>
+        <p class="sec-desc">
+          从原始航拍照片与 GNSS 侧车文件入队，到 CUDA OpenMVS 2.4 稠密化、无损 GLB 归一、双端 BVH 点图联动与跨天视觉重定位的完整技术拆解。点击图件可全屏放大检视。
+        </p>
+      </div>
+
+      <div class="fig-stack">
+        <figure class="fig-card rise" style="--i:1">
+          <button type="button" class="fig-btn" data-zoom={`${base}/fig01_odm_pipeline_overview.jpg`} data-cap="端口 8091 无人机航测三维重建、点图联动与跨天视觉定位六阶段全流程架构图">
+            <img src={`${base}/fig01_odm_pipeline_overview.jpg`} alt="端口 8091 六阶段全流程架构图" loading="lazy" />
+          </button>
+          <figcaption><strong>图 1 · 端到端六阶段架构</strong>：无 Docker 守护入队 → 四卡防碰撞 GPU 调度 → OpenSfM + CUDA OpenMVS 2.4 稠密化 → 网格/纹理/DOM/DSM 与无损 GLB → 双端点图联动、跨天视觉重定位与卫星/Cesium 量测。</figcaption>
+        </figure>
+
+        <figure class="fig-card rise" style="--i:2">
+          <button type="button" class="fig-btn" data-zoom={`${base}/fig02_odm_core_mechanisms.jpg`} data-cap="端口 8091 四大核心底层机制：四卡隔离与 odm_ply_views.cpp、无损 GLB 旋转、Brown 牛顿逆解 + WebGL2 无栈 GPU BVH、crossday-mesh-pnp-3">
+            <img src={`${base}/fig02_odm_core_mechanisms.jpg`} alt="端口 8091 四大核心底层机制精讲图" loading="lazy" />
+          </button>
+          <figcaption><strong>图 2 · 四大核心底层工程机制</strong>：精确展示四卡 UUID 调度与 C++ 12B memcmp 补齐 views、无损 Z-up→Y-up 四元数归一、Brown 畸变反解与无栈 GPU BVH 遮挡裁切、以及跨天反飞 177.4° 空间分块留出 EPnP/Huber-GPS 精解。</figcaption>
+        </figure>
+      </div>
+
+      <div class="pillar-grid">
+        {pillars.map((p, idx) => (
+          <article class="pillar-card rise" style={`--i:${idx}`}>
+            <div class="pillar-head">
+              <span class="pillar-no">{p.no}</span>
+              <span class="pillar-tag">{p.tag}</span>
+            </div>
+            <h3>{p.title}</h3>
+            <ul>
+              {p.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== REAL ARTIFACT GALLERY ==================== -->
+    <section class="section">
+      <div class="sec-head rise" style="--i:0">
+        <p class="hand kicker">03 / Production Artifacts</p>
+        <h2>线上真实中间产物与跨测区实拍画廊</h2>
+        <p class="sec-desc">
+          全部图像直接采自服务器 <code>xs</code> 的线上真实作业输出（高坑水库 319 张、11-08 跨天复拍与尾坑水库 75 张），点击任意卡片可放大核查细节。
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        {gallery.map((g, idx) => (
+          <figure class="gal-card rise" style={`--i:${idx % 6}`}>
+            <button type="button" class="fig-btn" data-zoom={g.src} data-cap={`${g.title}：${g.cap}`}>
+              <img src={g.src} alt={g.title} loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>{g.title}</strong>
+              <span>{g.cap}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM CTA ==================== -->
+    <section class="cta-box rise" style="--i:0">
+      <div>
+        <span class="pill-accent">FULL TECHNICAL DEEP-DIVE</span>
+        <h2>想看每一行源码、完整数学推导与 21 个作业实测总账？</h2>
+        <p>
+          配套技术报告逐章拆解 <code>supervise.py</code>、<code>app/gpu.py</code>、<code>densify_gpu.py</code>、<code>odm_ply_views.cpp</code>、<code>photo-worker.js</code>、<code>photo-bvh.js</code>、<code>localize_photo.py</code> 与 <code>cesium_helper.py</code>，包含 30 组严谨公式与 8 项线上审计缺陷复盘。
+        </p>
+      </div>
+      <div class="cta-btns">
+        <a class="btn primary" href={withBase('/internship-8091/')}>进入 8091 完整技术报告 →</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>浏览实习专栏全部 19 篇</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <dialog id="img-lightbox" class="lightbox" aria-label="图片放大预览">
+    <button type="button" class="lb-close" id="lb-close" aria-label="关闭预览">×</button>
+    <img id="lb-img" src="" alt="" />
+    <p id="lb-cap"></p>
+  </dialog>
+</BaseLayout>
+
+<script>
+  function initShowcase8091() {
+    // 1. Video chapter sync & jump
+    const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+    const chapBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.chap-card'));
+    if (video && chapBtns.length > 0 && !video.dataset.bound) {
+      video.dataset.bound = '1';
+      const seeks = chapBtns.map((b) => Number(b.dataset.seek ?? 0));
+
+      chapBtns.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          video.currentTime = seeks[i];
+          video.play().catch(() => {});
+          chapBtns.forEach((b, j) => b.classList.toggle('on', j === i));
+        });
+      });
+
+      video.addEventListener('timeupdate', () => {
+        const t = video.currentTime;
+        let active = 0;
+        for (let i = seeks.length - 1; i >= 0; i--) {
+          if (t + 0.25 >= seeks[i]) { active = i; break; }
+        }
+        chapBtns.forEach((b, j) => b.classList.toggle('on', j === active));
+      });
+    }
+
+    // 2. Interactive before/after comparison sliders
+    document.querySelectorAll<HTMLElement>('[data-slider]').forEach((box) => {
+      if (box.dataset.bound) return;
+      box.dataset.bound = '1';
+      const range = box.querySelector<HTMLInputElement>('.slider-range');
+      const wrap = box.querySelector<HTMLElement>('.img-left-wrap');
+      const div = box.querySelector<HTMLElement>('.divider');
+      if (!range || !wrap || !div) return;
+
+      const apply = (pct: number) => {
+        const clamped = Math.max(0, Math.min(100, pct));
+        wrap.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+        div.style.left = `${clamped}%`;
+      };
+      range.addEventListener('input', () => apply(Number(range.value)));
+      apply(Number(box.dataset.init ?? 50));
+    });
+
+    // 3. Image lightbox
+    const dlg = document.getElementById('img-lightbox') as HTMLDialogElement | null;
+    const lbImg = document.getElementById('lb-img') as HTMLImageElement | null;
+    const lbCap = document.getElementById('lb-cap');
+    const lbClose = document.getElementById('lb-close');
+    if (dlg && lbImg && lbCap && lbClose && !dlg.dataset.bound) {
+      dlg.dataset.bound = '1';
+      document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lbImg.src = btn.dataset.zoom ?? '';
+          lbImg.alt = btn.dataset.cap ?? '';
+          lbCap.textContent = btn.dataset.cap ?? '';
+          dlg.showModal();
+        });
+      });
+      lbClose.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+  }
+
+  initShowcase8091();
+  document.addEventListener('astro:after-swap', initShowcase8091);
+</script>
+
+<style>
+  .showcase-wrap {
+    width: min(100% - 2rem, 74rem);
+    margin-inline: auto;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    max-width: 58rem;
+    margin-bottom: 2rem;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .9rem;
+  }
+  .pill-accent {
+    display: inline-block;
+    padding: .22rem .65rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+  .pill-soft {
+    display: inline-block;
+    padding: .22rem .65rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--ink-soft);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
+    line-height: 1.24;
+    letter-spacing: -.01em;
+    margin-bottom: .95rem;
+  }
+  .hero-lede {
+    font-size: 1.02rem;
+    line-height: 1.82;
+    color: var(--ink-soft);
+    margin-bottom: 1.35rem;
+  }
+  .hero-lede strong { color: var(--ink); font-weight: 600; }
+  .hero-lede code {
+    font-family: var(--font-mono);
+    font-size: .88em;
+    padding: .1em .35em;
+    background: var(--paper-sunk);
+    border-radius: 3px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .62rem 1.15rem;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .btn.primary {
+    color: #fff;
+    background: var(--accent);
+    box-shadow: var(--lift-1);
+  }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
+  .btn.ghost {
+    color: var(--ink);
+    background: var(--paper-card);
+    border-color: var(--rule-strong);
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+  /* ---------- Video Theater ---------- */
+  .theater {
+    margin-bottom: 2.2rem;
+  }
+  .video-shell {
+    overflow: hidden;
+    background: #08131d;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    box-shadow: var(--lift-3);
+  }
+  .video-shell video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #08131d;
+  }
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.8rem), 1fr));
+    gap: .65rem;
+    margin-top: .9rem;
+  }
+  .chap-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .28rem;
+    padding: .72rem .85rem;
+    text-align: left;
+    color: var(--ink);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .chap-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: var(--lift-1);
+  }
+  .chap-card.on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--paper-card));
+    box-shadow: var(--lift-1);
+  }
+  .chap-top {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    width: 100%;
+  }
+  .chap-clock {
+    flex: none;
+    padding: .08rem .38rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    border-radius: 2px;
+  }
+  .chap-card strong { font-size: .84rem; line-height: 1.3; }
+  .chap-desc { font-size: .76rem; line-height: 1.48; color: var(--ink-soft); }
+  .theater-note {
+    margin-top: .7rem;
+    font-size: .82rem;
+    color: var(--ink-faint);
+  }
+  .theater-note code {
+    font-family: var(--font-mono);
+    font-size: .92em;
+  }
+
+  /* ---------- KPI Strip ---------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: .85rem;
+    margin-bottom: 3.2rem;
+  }
+  .kpi-card {
+    padding: 1.05rem 1.15rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.3;
+    margin-bottom: .3rem;
+  }
+  .kpi-label {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: .2rem;
+  }
+  .kpi-sub {
+    font-size: .77rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Sections ---------- */
+  .section {
+    margin-bottom: 3.6rem;
+  }
+  .sec-head {
+    max-width: 50rem;
+    margin-bottom: 1.5rem;
+  }
+  .kicker {
+    font-size: 1.35rem;
+    color: var(--accent);
+    margin-bottom: .1rem;
+  }
+  .sec-head h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.38rem, 2.8vw, 1.9rem);
+    line-height: 1.3;
+    margin-bottom: .5rem;
+  }
+  .sec-desc {
+    font-size: .95rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Before / After Sliders ---------- */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: 1.3rem;
+  }
+  .cmp-card {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+    padding: 1.15rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .cmp-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: .25rem;
+  }
+  .cmp-head h3 {
+    font-size: 1.05rem;
+    line-height: 1.4;
+    margin-bottom: .25rem;
+  }
+  .cmp-metric {
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    color: var(--ink-soft);
+  }
+  .slider-box {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    background: #0d1620;
+    border: 1px solid var(--rule-strong);
+    user-select: none;
+  }
+  .slider-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .img-left-wrap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .tag-l, .tag-r {
+    position: absolute;
+    top: .65rem;
+    z-index: 4;
+    padding: .22rem .55rem;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 600;
+    color: #f4f7fa;
+    background: rgba(8, 19, 29, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .tag-l { left: .65rem; }
+  .tag-r { right: .65rem; }
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+    transform: translateX(-1px);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-size: .9rem;
+    font-weight: 700;
+    color: #08131d;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+  .slider-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 6;
+  }
+  .cmp-desc {
+    font-size: .86rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Architecture Figures ---------- */
+  .fig-stack {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.8rem;
+  }
+  .fig-card {
+    padding: 1rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .fig-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  .fig-btn img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+  .fig-card figcaption {
+    margin-top: .75rem;
+    font-size: .86rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+  .fig-card figcaption strong { color: var(--ink); }
+
+  /* ---------- Engineering Pillars ---------- */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+    gap: 1.1rem;
+  }
+  .pillar-card {
+    padding: 1.25rem 1.35rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+  }
+  .pillar-head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .5rem;
+  }
+  .pillar-no {
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    padding: .08rem .42rem;
+    border-radius: 2px;
+  }
+  .pillar-tag {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    color: var(--ink-faint);
+  }
+  .pillar-card h3 {
+    font-size: 1.04rem;
+    line-height: 1.4;
+    margin-bottom: .65rem;
+  }
+  .pillar-card ul {
+    padding-left: 1.15rem;
+    display: grid;
+    gap: .45rem;
+    font-size: .87rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Gallery ---------- */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+  .gal-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .gal-card:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
+  .gal-card .fig-btn img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .gal-card figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: .85rem .95rem;
+    font-size: .82rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .gal-card figcaption strong {
+    font-size: .9rem;
+    color: var(--ink);
+  }
+
+  /* ---------- Bottom CTA ---------- */
+  .cta-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.3rem;
+    padding: 1.6rem 1.7rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .cta-box > div:first-child { flex: 1 1 28rem; }
+  .cta-box h2 {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    margin: .55rem 0 .45rem;
+  }
+  .cta-box p {
+    font-size: .9rem;
+    line-height: 1.72;
+    color: var(--ink-soft);
+  }
+  .cta-box code {
+    font-family: var(--font-mono);
+    font-size: .86em;
+    padding: .08em .3em;
+    background: var(--paper-sunk);
+    border-radius: 2px;
+  }
+  .cta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+  }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox {
+    max-width: min(94vw, 82rem);
+    max-height: 92vh;
+    padding: 1rem;
+    margin: auto;
+    color: #f4f7fa;
+    background: #0d151d;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  }
+  .lightbox::backdrop {
+    background: rgba(5, 10, 15, 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    margin-inline: auto;
+    border-radius: 3px;
+  }
+  .lightbox p {
+    margin-top: .75rem;
+    text-align: center;
+    font-size: .88rem;
+    color: #cfd9e2;
+  }
+  .lb-close {
+    position: absolute;
+    top: .55rem;
+    right: .7rem;
+    width: 34px;
+    height: 34px;
+    font-size: 1.45rem;
+    line-height: 1;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .lb-close:hover { background: rgba(255, 255, 255, 0.24); }
+</style>
