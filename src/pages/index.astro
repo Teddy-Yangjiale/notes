@@ -27,6 +27,7 @@ const tags = [...counts.entries()]
         这里整理了我在南科大修读课程的学习笔记、跟读斯坦福公开课时的逐讲笔记，以及一些还没归进任何专栏的零散杂记。成体系的内容收在下面的专栏里，一叠一叠翻着看就好。</p>
       <div class="actions">
         <StarButton label="觉得有用？点个 Star" />
+        <a class="demo-pill" href={withBase('/road-8826-demo/')}>▶ 道路三维重建作品集 Demo →</a>
         <a class="about-link" href={withBase('/about/')}>关于我 →</a>
       </div>
     </section>
@@ -162,6 +163,20 @@ const tags = [...counts.entries()]
     gap: .75rem 1.25rem;
     margin-top: 1.3rem;
   }
+  .demo-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .34rem .82rem;
+    font-size: .86rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border-radius: var(--radius);
+    text-decoration: none;
+    box-shadow: var(--lift-1);
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .demo-pill:hover { filter: brightness(1.07); transform: translateY(-1px); }
   .about-link {
     display: inline-block;
     font-size: .9rem;

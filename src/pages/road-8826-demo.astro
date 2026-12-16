@@ -1,0 +1,880 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/notes';
+
+const title = '端口 8826 交互演示 · 车载单目道路三维重建作品集';
+const description =
+  '从单前视 1080p 行车录像与黑匣子 GNSS 出发，全栈实现 8 km 道路标定射线点云、2 cm/px 正射底图、手写舒尔补 6-DoF BA、WebGL2 3DGS 实时渲染与跨天病害配准。';
+
+const kpis = [
+  { val: '7,992.6 m', label: '5 段有效建图走廊', sub: '对 GNSS 横差中位 0.125 m', sw: 'sky' },
+  { val: '45.70M pts', label: '标定射线细点云', sub: '11 B/点 · 287 细块 · 502.7 MB', sw: 'moss' },
+  { val: '16.17M gs', label: '51 块路侧 3DGS', sub: '28 B/gs 路面尾排 · 452.7 MB', sw: 'clay' },
+  { val: '-72% Reproj', label: '舒尔补 6-DoF BA', sub: '0.939 → 0.259 px · +1.35 dB', sw: 'plum' },
+  { val: '2.0 cm', label: '跨天病害横向自洽', sub: '0924/1012 双 3 级独立检验', sw: 'sand' },
+  { val: '60 FPS', label: '浏览器 GPU 实时渲染', sub: 'WebGL2 EWA / WebGPU RayGS', sw: 'lilac' },
+];
+
+const chapters = [
+  { id: 'ch1', time: 2.8,  label: '00:03', title: '三路像素锁死对比', desc: '高架立交 & 多车弯道去车' },
+  { id: 'ch2', time: 20.4, label: '00:20', title: '点云漫游与 3D 环绕', desc: '标定射线点云 · Turbo 着色' },
+  { id: 'ch3', time: 38.8, label: '00:39', title: '自研 WebGL2 3DGS', desc: '160 万高斯实时漫游与环顾' },
+  { id: 'ch4', time: 49.0, label: '00:49', title: '2 cm 正射与病害卷帘', desc: '跨天配准核验 · 2 mm 裂缝详情' },
+  { id: 'ch5', time: 59.8, label: '01:00', title: '全链路指标总账', desc: '8826 / 8827 / 8832 实测总结' },
+];
+
+const modules = [
+  {
+    id: 'wipe',
+    badge: '01 · SYNC WIPE',
+    title: '原片 ↔ 点云 ↔ 3DGS 三路同步对比',
+    video: withBase('/internship/demo-8826/clip-3way-wipe.mp4'),
+    lead: '同一套核准针孔内参 K 与 8826 两视几何轨迹锁死四路画面，零错帧对比三种三维表达。',
+    bullets: [
+      '高架立交段（Drive A）：2 cm/px 正射底图承载锐利虚线，标定射线点云立体重建箱梁、蓝牌与密林，彻底消除初代 8813 左手系镜像与三轴各向异性拉伸。',
+      '多车弯道段（Drive C）：SAM 3 动态车辆掩膜 + 车底阴影非对称膨胀（grow=7, down=6）将车道内 3 辆行驶机动车完整擦除，露出干净沥青与白线。',
+    ],
+    script: 't01f_track.py · t02_ortho.py · t04_cloud.py · g02_train.py',
+  },
+  {
+    id: 'cloud',
+    badge: '02 · POINT CLOUD',
+    title: '标定射线环境点云、3D 自由环绕与多模式着色',
+    video: withBase('/internship/demo-8826/clip-pointcloud-orbit.mp4'),
+    lead: '丢弃 ABot-Recon 的原始 3D 方向与无闭环位姿，仅借标量相对距离，用标定去畸变射线与路面车高逐帧定标重构。',
+    bullets: [
+      '6 道严格过滤（置信度、3×3 6% 深度跳边飞点、去车+阴影、量程高程、往返 Voronoi 边界、正射路面主动挖空），配合 6 cm 最近观测体素去重与 40 cm 去孤点。',
+      '11 字节/点无头二进制双级切片（287 细块 4,570 万点 + 50 粗块），前端支持真彩 RGB / Turbo 高程 / 离轨距着色、EDL 离屏深度轮廓增强与 Leaflet 真实轨迹联动。',
+    ],
+    script: 't04_cloud.py · t05_site.py · site2/index.html (EDL Shader)',
+  },
+  {
+    id: 'gs',
+    badge: '03 · WEBGL2 3DGS',
+    title: '手写舒尔补 6-DoF BA 与自研 WebGL2 3DGS 实时引擎',
+    video: withBase('/internship/demo-8826/clip-3dgs-webgl.mp4'),
+    lead: '无第三方 3DGS 渲染库，150 行纯原生 WebGL2 + GLSL3 + Web Worker 计数排序在普通浏览器流畅渲染百万级三维高斯。',
+    bullets: [
+      '上游自研纯 NumPy 稀疏 LM + 舒尔补 6-DoF BA 与 400 m 远景旋转锁，全线 51 块重投影误差中位由 0.939 → 0.259 px（-72%），留出 PSNR 提升 +1.35 dB 至 21.78 dB。',
+      '28 B/gs 紧凑二进制将贴路面高斯排在数组末尾实现零拷贝跳过；前端百米相对原点防抖 + 后台 16-bit 计数排序 O(N) + 顶点着色器闭式 2×2 EWA 特征值展开。',
+    ],
+    script: 'g11_ba.py · g02_train.py · g04_pick.py · site2/index.html',
+  },
+  {
+    id: 'crack',
+    badge: '04 · DEFECT QA',
+    title: '2 cm 正射底图、跨天病害卷帘与 2 mm 裂缝详情核验',
+    video: withBase('/internship/demo-8826/clip-ortho-crack.mp4'),
+    lead: '将隔 21 天（0924）与隔 39 天（1012）采集的后摄近距病害图精确配准回 0903 正射底图，支持双剪裁矩形实时卷帘核对。',
+    bullets: [
+      '带通局部能量归一化互相关生成完整二维分数曲面，经道路参考系 2D (o, l) 变速度 Viterbi HMM（含 GNSS 卡顿突跳旁路）与峰形正交解耦联合位姿图求解。',
+      '脱离底图的独立邻帧自洽检验（qa_pairs.py）：双 3 级邻对横向自洽中位误差 2.0 cm、沿路 8.0 cm；点击任意病害弹出 2 mm/px 俯视原图并叠合检测框与 SegFormer 裂缝掩膜。',
+    ],
+    script: 't03b_loc24.py · t03d_hmm24.py · t03f_pose24.py · qa_pairs.py · t06_cracks.py',
+  },
+];
+
+const sliders = [
+  {
+    id: 'sl1',
+    title: '① 去畸变原片 vs 8826 标定射线点云 + 2 cm 正射',
+    caption: '高架立交段同机位对比：2 cm 正射呈现清晰路面虚线，标定射线点云立体立起箱梁、蓝牌与树林，无镜像无错位。',
+    leftLabel: '去畸变原片 1080p',
+    rightLabel: '8826 点云 + 2 cm 正射',
+    leftImg: withBase('/internship/demo-8826/sliders/s1_raw.webp'),
+    rightImg: withBase('/internship/demo-8826/sliders/s1_cloud.webp'),
+  },
+  {
+    id: 'sl2',
+    title: '② 标定射线点云 vs 8826 3DGS 三维高斯（多车已擦除）',
+    caption: '弯道同视点对比（原片中 3 辆行驶车已由 SAM 3 擦除）：左侧点云几何刚性强，右侧 3DGS 在箱梁与树冠呈现连续实体曲面。',
+    leftLabel: '8826 点云 + 2 cm 正射',
+    rightLabel: '8826 3DGS 三维高斯',
+    leftImg: withBase('/internship/demo-8826/sliders/s2_cloud.webp'),
+    rightImg: withBase('/internship/demo-8826/sliders/s2_gs.webp'),
+  },
+  {
+    id: 'sl3',
+    title: '③ 2D 轨迹 Track-3DGS vs 手写舒尔补 6-DoF BA-3DGS',
+    caption: '块 s1_08 留出帧对比：拉动滑杆观察上方绿色龙门架指示牌与车道线——经 BA 压低重投影误差 72% 后轮廓显著锐化（20.84 → 23.09 dB）。',
+    leftLabel: 'Track-3DGS (20.84 dB)',
+    rightLabel: '舒尔补 BA-3DGS (23.09 dB)',
+    leftImg: withBase('/internship/demo-8826/sliders/s3_track.webp'),
+    rightImg: withBase('/internship/demo-8826/sliders/s3_ba.webp'),
+  },
+  {
+    id: 'sl4',
+    title: '④ 8832 Spark float16 断崖 vs WebGPU Radix RayGS',
+    caption: '同一份 58.2 MB 压缩 PLY（N = -2866 m）：float16 产生 2.00 m ULP 网格撕裂（P95 33.4 ms），切换 float32 + 三维光线求交 RayGS 后 60 FPS 锐利收敛（16.8 ms）。',
+    leftLabel: 'Spark packed (f16 · 33.4 ms)',
+    rightLabel: 'WebGPU Radix RayGS (16.8 ms)',
+    leftImg: withBase('/internship/demo-8826/sliders/s4_f16.webp'),
+    rightImg: withBase('/internship/demo-8826/sliders/s4_raygs.webp'),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} progress>
+  <div class="showcase">
+    <!-- ==================== HERO ==================== -->
+    <header class="hero rise" style="--i:0">
+      <div class="crumb-row">
+        <a class="back-pill" href={withBase('/series/internship/')}>← 实习专栏 · 道路场景算法与实现</a>
+        <span class="badge">PORTFOLIO · PORT 8826</span>
+      </div>
+
+      <h1>车载单目道路三维重建与病害建图系统</h1>
+      <p class="lede">
+        面向长直单目前视车载行车录像（<code>7,992.6 m</code> 有效走廊），独立设计并落地从视频坏帧对齐、经典多视几何 2D 位姿图、
+        <code>2 cm/px</code> 路面正射、标定射线点云重构、手写稀疏舒尔补 6-DoF 束平差、<code>3DGS</code> 定制训练，到浏览器端自研
+        <code>WebGL2 / WebGPU</code> 实时渲染与跨天病害配准的完整视觉工程体系。
+      </p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="#hero-cinema">▶ 观看 1 分钟实拍总览</a>
+        <a class="btn" href={withBase('/internship-8826/')}>点云全流程报告（8826）→</a>
+        <a class="btn" href={withBase('/internship-8827/')}>3DGS 全流程报告（8827）→</a>
+        <a class="btn ghost" href={withBase('/series/internship/')}>全部 18 篇专栏</a>
+      </div>
+
+      <div class="kpi-grid">
+        {kpis.map((k) => (
+          <div class="kpi" data-sw={k.sw}>
+            <strong>{k.val}</strong>
+            <span class="kpi-l">{k.label}</span>
+            <small>{k.sub}</small>
+          </div>
+        ))}
+      </div>
+    </header>
+
+    <!-- ==================== 1. FLAGSHIP CINEMA DEMO ==================== -->
+    <section id="hero-cinema" class="sec rise" style="--i:1">
+      <div class="sec-head">
+        <span class="hand">01 · flagship reel</span>
+        <h2>端到端系统实拍总览（1080p · 64 s）</h2>
+        <p>
+          全部画面均由生产环境 <strong>端口 8826</strong> 的原始 1080p 行车录像、4K 像素锁死对比渲染与 Chrome WebGL2 实时渲染直接录制，
+          点击下方章节胶囊可即时跳转至对应能力片段。
+        </p>
+      </div>
+
+      <div class="cinema-frame">
+        <video
+          id="hero-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster={withBase('/internship/demo-8826/hero-poster.webp')}
+        >
+          <source src={withBase('/internship/demo-8826/hero-demo.mp4')} type="video/mp4" />
+          您的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+
+      <div class="chapters" role="group" aria-label="演示视频章节跳转">
+        {chapters.map((ch, idx) => (
+          <button
+            type="button"
+            class:list={['ch-btn', { on: idx === 0 }]}
+            data-time={ch.time}
+            data-ch={ch.id}
+          >
+            <span class="ch-time">{ch.label}</span>
+            <b>{ch.title}</b>
+            <small>{ch.desc}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTERACTIVE 4-MODULE SHOWCASE ==================== -->
+    <section id="modules" class="sec rise" style="--i:2">
+      <div class="sec-head">
+        <span class="hand">02 · live modules</span>
+        <h2>四大核心能力分模块演示</h2>
+        <p>切换下方标签，逐一查看端口 8826 在几何重建、神经渲染与跨天病害核验上的实时交互细节与对应生产脚本。</p>
+      </div>
+
+      <div class="mod-tabs" role="tablist" aria-label="核心模块切换">
+        {modules.map((m, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['mod-tab', { on: idx === 0 }]}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-mod={m.id}
+          >
+            <span class="mt-b">{m.badge}</span>
+            <span class="mt-t">{m.title.split('、')[0].split('（')[0]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="mod-stage">
+        {modules.map((m, idx) => (
+          <div class="mod-panel" data-panel={m.id} hidden={idx !== 0}>
+            <div class="mod-video-wrap">
+              <video
+                class="mod-video"
+                controls
+                loop
+                muted
+                playsinline
+                preload={idx === 0 ? 'metadata' : 'none'}
+                data-src={m.video}
+              >
+                <source src={m.video} type="video/mp4" />
+              </video>
+            </div>
+            <div class="mod-info">
+              <span class="mod-kicker">{m.badge}</span>
+              <h3>{m.title}</h3>
+              <p class="mod-lead">{m.lead}</p>
+              <ul>
+                {m.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+              <div class="mod-code">
+                <span>对应源码</span>
+                <code>{m.script}</code>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE BEFORE/AFTER SLIDERS ==================== -->
+    <section id="sliders" class="sec rise" style="--i:3">
+      <div class="sec-head">
+        <span class="hand">03 · pixel-locked compare</span>
+        <h2>四组关键算法对比（可拖动卷帘滑杆）</h2>
+        <p>
+          左右拖动滑杆，在同一机位、同一帧画面下直接检视每一项核心算法优化的像素级收益——涵盖点云重投、3DGS 融合、舒尔补 6-DoF BA 与 WebGPU 浮点精度修复。
+        </p>
+      </div>
+
+      <div class="slider-grid">
+        {sliders.map((s) => (
+          <article class="slider-card">
+            <div class="ba-box" data-ba style="--pos: 50%">
+              <img class="ba-img ba-right" src={s.rightImg} alt={s.rightLabel} loading="lazy" draggable="false" />
+              <div class="ba-clip">
+                <img class="ba-img ba-left" src={s.leftImg} alt={s.leftLabel} loading="lazy" draggable="false" />
+              </div>
+              <span class="ba-pill left">{s.leftLabel}</span>
+              <span class="ba-pill right">{s.rightLabel}</span>
+              <div class="ba-line" aria-hidden="true">
+                <span class="ba-knob">◂▸</span>
+              </div>
+              <input
+                type="range"
+                class="ba-range"
+                min="2"
+                max="98"
+                value="50"
+                aria-label={`${s.title} 对比滑杆`}
+              />
+            </div>
+            <div class="slider-meta">
+              <h3>{s.title}</h3>
+              <p>{s.caption}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== 4. ARCHITECTURE & TECHNICAL REPORTS ==================== -->
+    <section id="deep-dive" class="sec rise" style="--i:4">
+      <div class="sec-head">
+        <span class="hand">04 · architecture &amp; reports</span>
+        <h2>两篇配套深度技术报告与独立贡献边界</h2>
+        <p>
+          演示视频背后的完整数学推导、逐行核心代码、真实张量统计与坦诚的失败/物理边界，已整理为实习专栏中的两篇旗舰深度长文。
+        </p>
+      </div>
+
+      <div class="report-grid">
+        <a class="report-card" data-sw="moss" href={withBase('/internship-8826/')}>
+          <div class="rc-img">
+            <img
+              src={withBase('/internship/pointcloud-guide/fig01_pc_pipeline_overview.webp')}
+              alt="主线环境点云重建六阶段系统架构图"
+              loading="lazy"
+            />
+          </div>
+          <div class="rc-body">
+            <span class="rc-tag">REPORT 01 · POINT CLOUD (8813 vs 8826)</span>
+            <h3>8826：车载单目道路三维点云重建全流程</h3>
+            <p>
+              详解坏帧 MAE 对齐、SAM 3 去车、条带 VO + 两视 MAGSAC 位姿图、ABot 初代 8813 三大硬伤复盘、
+              2 cm 正射拼接、<code>t04_cloud</code> 标定光线重投与 11 字节切片，含 15 张机理与 4K 实拍图。
+            </p>
+            <span class="rc-more">阅读完整点云报告 →</span>
+          </div>
+        </a>
+
+        <a class="report-card" data-sw="clay" href={withBase('/internship-8827/')}>
+          <div class="rc-img">
+            <img
+              src={withBase('/internship/gaussian-guide/fig01_gs_pipeline_overview.webp')}
+              alt="大场景单目走廊 3DGS 重建与渲染全流程架构图"
+              loading="lazy"
+            />
+          </div>
+          <div class="rc-body">
+            <span class="rc-tag">REPORT 02 · 3DGS &amp; RENDERING (8826 / 8827 / 8832)</span>
+            <h3>8827：车载单目长直走廊三维高斯重建与渲染全流程</h3>
+            <p>
+              详解非对称分块、<code>g10</code> 帧间归因、手写舒尔补 6-DoF BA、8826 28 B 路面尾排、8827 1080p SH3 与清晰度上限证伪、
+              8832 <code>float16</code> 2.00 m ULP 断崖与 WebGPU RayGS，含 14 张机理与实测图。
+            </p>
+            <span class="rc-more">阅读完整 3DGS 报告 →</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="ownership-box">
+        <h3>工程职责与外部模型边界说明</h3>
+        <div class="own-grid">
+          <div>
+            <h4>独立设计与编码实现</h4>
+            <ul>
+              <li>数据对齐与经典几何：坏帧 MAE 同步、双尺外参核准、IPM 条带 VO、两视 MAGSAC 旋转耦合、稀疏 Huber-LM 2D 位姿图；</li>
+              <li>三维重建核心算法：<code>t04_cloud</code> 标定射线重投与路面定标、6 道过滤与 11 B 切片、纯 NumPy 舒尔补 6-DoF BA（<code>g11_ba.py</code>）、3DGS 定制正则与 28 B 路面尾排导出；</li>
+              <li>跨天配准与浏览器引擎：带通归一化互相关、2D Viterbi HMM + 突跳旁路、独立邻帧自洽 QA、自研 WebGL2 EWA + Worker <code>O(N)</code> 排序渲染器、8832 四模式精度基准实验。</li>
+            </ul>
+          </div>
+          <div>
+            <h4>明确标注的外部预训练权重（推理冻结）</h4>
+            <ul>
+              <li><strong>病害检测与分割模型</strong>：上游提供的 <code>RM-YOLOv2s6-Lite</code> 与 <code>SegFormer-B2</code> ONNX 权重（非本人训练，仅接入推理与 2 mm/px 几何投影）；</li>
+              <li><strong>上游视觉先验模型</strong>：冻结推理调用 <code>SAM 3</code>（语义掩膜）、<code>ABot-Recon</code>（8826 仅取标量距离模长）与 <code>DA3</code>（8827 滑窗深度先验），整套几何、BA、正射、HMM 与渲染链路完全解耦自研。</li>
+            </ul>
+          </div>
+        </div>
+        <nav class="sibling-demos" aria-label="同系列其他端口展示页">
+          <span>同系列实机展示页：</span>
+          <a href={withBase('/showcase/8827/')}>8827 城市街景与 3DGS →</a>
+          <a href={withBase('/demo/8832-gaussian-lab/')}>8832 Gaussian Lab WebGPU 对比 →</a>
+          <a href={withBase('/demo/8824-tsr-map/')}>8824 TSR 资产三维定位 →</a>
+        </nav>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initShowcase() {
+    // 1. Hero Video Chapter Jump & Active Sync
+    const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+    const chBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.ch-btn'));
+    if (video && chBtns.length) {
+      chBtns.forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const t = parseFloat(btn.dataset.time || '0');
+          video.currentTime = t;
+          video.play().catch(() => {});
+          chBtns.forEach((b) => b.classList.toggle('on', b === btn));
+        });
+      });
+      if (!video.dataset.bound) {
+        video.dataset.bound = '1';
+        video.addEventListener('timeupdate', () => {
+          const cur = video.currentTime;
+          let active = chBtns[0];
+          for (const b of chBtns) {
+            if (cur >= parseFloat(b.dataset.time || '0') - 0.15) active = b;
+          }
+          chBtns.forEach((b) => b.classList.toggle('on', b === active));
+        });
+      }
+    }
+
+    // 2. Module Tabs
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.mod-tab'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('.mod-panel'));
+    tabs.forEach((tab) => {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = '1';
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.mod;
+        tabs.forEach((t) => {
+          const on = t.dataset.mod === id;
+          t.classList.toggle('on', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        panels.forEach((p) => {
+          const show = p.dataset.panel === id;
+          p.hidden = !show;
+          const v = p.querySelector<HTMLVideoElement>('video');
+          if (!v) return;
+          if (show) {
+            if (v.preload === 'none') { v.preload = 'auto'; v.load(); }
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      });
+    });
+
+    // 3. Before/After Interactive Sliders
+    document.querySelectorAll<HTMLElement>('[data-ba]').forEach((box) => {
+      if (box.dataset.bound) return;
+      box.dataset.bound = '1';
+      const range = box.querySelector<HTMLInputElement>('.ba-range');
+      if (!range) return;
+      const sync = (val: number) => {
+        const clamped = Math.max(2, Math.min(98, val));
+        box.style.setProperty('--pos', `${clamped}%`);
+        range.value = String(Math.round(clamped));
+      };
+      range.addEventListener('input', () => sync(parseFloat(range.value)));
+    });
+  }
+
+  initShowcase();
+  document.addEventListener('astro:after-swap', initShowcase);
+</script>
+
+<style>
+  .showcase {
+    width: min(100% - 2.5rem, 74rem);
+    margin-inline: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    margin-bottom: 3.2rem;
+    padding: clamp(1.5rem, 3.2vw, 2.4rem);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+  }
+  .crumb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .back-pill {
+    font-size: .85rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color .2s, transform .2s;
+  }
+  .back-pill:hover { color: var(--accent); transform: translateX(-2px); }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    padding: .24rem .65rem;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 4vw, 2.65rem);
+    margin-bottom: .8rem;
+  }
+  .lede {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    max-width: 58rem;
+  }
+  .lede code {
+    font-family: var(--font-mono);
+    font-size: .88em;
+    padding: .08em .38em;
+    background: var(--paper-sunk);
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.35rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .52rem 1rem;
+    font-size: .9rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .btn.primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost {
+    background: transparent;
+    border-color: var(--rule);
+    color: var(--ink-soft);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: .85rem;
+    margin-top: 1.6rem;
+    padding-top: 1.4rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .kpi {
+    --sw: var(--sw-sand);
+    padding: .8rem .95rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--sw);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: .18rem;
+  }
+  .kpi[data-sw='sand']  { --sw: var(--sw-sand); }
+  .kpi[data-sw='moss']  { --sw: var(--sw-moss); }
+  .kpi[data-sw='sky']   { --sw: var(--sw-sky); }
+  .kpi[data-sw='clay']  { --sw: var(--sw-clay); }
+  .kpi[data-sw='plum']  { --sw: var(--sw-plum); }
+  .kpi[data-sw='lilac'] { --sw: var(--sw-lilac); }
+  .kpi strong {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .kpi-l { font-size: .84rem; font-weight: 600; color: var(--ink); }
+  .kpi small { font-size: .74rem; color: var(--ink-faint); line-height: 1.4; }
+
+  /* ---------- SECTIONS ---------- */
+  .sec { margin-bottom: 3.6rem; }
+  .sec-head { margin-bottom: 1.3rem; max-width: 54rem; }
+  .sec-head .hand { display: block; font-size: 1.35rem; margin-bottom: .15rem; color: var(--accent); }
+  .sec-head h2 { font-size: clamp(1.35rem, 2.8vw, 1.8rem); margin-bottom: .45rem; }
+  .sec-head p { font-size: .95rem; color: var(--ink-soft); line-height: 1.75; }
+
+  /* ---------- CINEMA VIDEO ---------- */
+  .cinema-frame {
+    background: #0d0e11;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: var(--lift-3);
+  }
+  .cinema-frame video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: #0d0e11;
+  }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: .95rem;
+  }
+  .ch-btn {
+    text-align: left;
+    padding: .75rem .85rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: .18rem;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .ch-btn:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--lift-1); }
+  .ch-btn.on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--paper-card));
+    box-shadow: var(--lift-1);
+  }
+  .ch-time {
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .ch-btn b { font-size: .88rem; line-height: 1.3; }
+  .ch-btn small { font-size: .75rem; color: var(--ink-faint); line-height: 1.4; }
+
+  /* ---------- MODULE TABS ---------- */
+  .mod-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .65rem;
+    margin-bottom: 1rem;
+  }
+  .mod-tab {
+    padding: .7rem .9rem;
+    text-align: left;
+    font: inherit;
+    color: var(--ink-soft);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    transition: border-color .18s, color .18s, background .18s;
+  }
+  .mod-tab:hover { color: var(--ink); border-color: var(--rule-strong); }
+  .mod-tab.on {
+    color: var(--ink);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--paper-card));
+  }
+  .mt-b { font-family: var(--font-mono); font-size: .7rem; color: var(--accent); font-weight: 600; }
+  .mt-t { font-size: .88rem; font-weight: 600; line-height: 1.35; }
+
+  .mod-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.4rem;
+    padding: 1.25rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-2);
+    align-items: center;
+  }
+  .mod-video-wrap {
+    border-radius: 4px;
+    overflow: hidden;
+    background: #0d0e11;
+    border: 1px solid var(--rule);
+  }
+  .mod-video { width: 100%; aspect-ratio: 16 / 9; display: block; }
+  .mod-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: .35rem;
+  }
+  .mod-info h3 { font-size: 1.2rem; margin-bottom: .55rem; }
+  .mod-lead { font-size: .92rem; color: var(--ink-soft); margin-bottom: .8rem; line-height: 1.7; }
+  .mod-info ul { padding-left: 1.15rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: .55rem; }
+  .mod-info li { font-size: .88rem; color: var(--ink); line-height: 1.65; }
+  .mod-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    padding-top: .75rem;
+    border-top: 1px dashed var(--rule);
+    font-size: .78rem;
+  }
+  .mod-code span { color: var(--ink-faint); }
+  .mod-code code {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    padding: .15rem .45rem;
+    background: var(--paper-sunk);
+    border-radius: 2px;
+  }
+
+  /* ---------- BEFORE/AFTER SLIDERS ---------- */
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .slider-card {
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--lift-2);
+  }
+  .ba-box {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0d0e11;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .ba-clip {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+    pointer-events: none;
+  }
+  .ba-pill {
+    position: absolute;
+    top: 12px;
+    z-index: 3;
+    padding: .22rem .58rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: #f8f6f0;
+    background: rgba(16, 18, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  .ba-pill.left { left: 12px; }
+  .ba-pill.right { right: 12px; }
+  .ba-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos, 50%);
+    width: 2px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+    transform: translateX(-1px);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .ba-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(20, 22, 26, 0.88);
+    border: 2px solid #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+  .ba-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 5;
+  }
+  .slider-meta { padding: 1rem 1.15rem 1.1rem; }
+  .slider-meta h3 { font-size: 1rem; margin-bottom: .35rem; }
+  .slider-meta p { font-size: .85rem; color: var(--ink-soft); line-height: 1.65; }
+
+  /* ---------- REPORTS & OWNERSHIP ---------- */
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 1.6rem;
+  }
+  .report-card {
+    --sw: var(--sw-moss);
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--sw);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--lift-2);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .report-card[data-sw='moss'] { --sw: var(--sw-moss); }
+  .report-card[data-sw='clay'] { --sw: var(--sw-clay); }
+  .report-card:hover { transform: translateY(-3px); box-shadow: var(--lift-3); border-color: var(--accent); }
+  .rc-img {
+    background: #fff;
+    border-bottom: 1px solid var(--rule);
+    padding: .5rem;
+  }
+  .rc-img img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+  .rc-body { padding: 1.15rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+  .rc-tag { font-family: var(--font-mono); font-size: .72rem; font-weight: 600; color: var(--accent); }
+  .rc-body h3 { font-size: 1.15rem; }
+  .rc-body p { font-size: .88rem; color: var(--ink-soft); line-height: 1.7; flex: 1; }
+  .rc-body code { font-family: var(--font-mono); font-size: .86em; background: var(--paper-sunk); padding: .06em .3em; border-radius: 2px; color: var(--ink); }
+  .rc-more { font-size: .88rem; font-weight: 600; color: var(--accent); margin-top: .35rem; }
+
+  .ownership-box {
+    padding: 1.35rem 1.5rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+  }
+  .ownership-box h3 { font-size: 1.1rem; margin-bottom: .9rem; }
+  .own-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .own-grid h4 { font-size: .92rem; color: var(--accent); margin-bottom: .5rem; font-family: var(--font-sans); }
+  .own-grid ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: .45rem; }
+  .own-grid li { font-size: .86rem; color: var(--ink-soft); line-height: 1.65; }
+  .own-grid code { font-family: var(--font-mono); font-size: .84em; background: var(--paper-sunk); padding: .08em .3em; border-radius: 2px; color: var(--ink); }
+  .sibling-demos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.1rem;
+    margin-top: 1.1rem;
+    padding-top: .95rem;
+    border-top: 1px dashed var(--rule);
+    font-size: .85rem;
+  }
+  .sibling-demos span { color: var(--ink-faint); }
+  .sibling-demos a { font-weight: 600; color: var(--accent); text-decoration: none; }
+  .sibling-demos a:hover { text-decoration: underline; }
+
+  @media (max-width: 960px) {
+    .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mod-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mod-panel, .slider-grid, .report-grid, .own-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .showcase { width: min(100% - 1.5rem, 74rem); }
+    .chapters, .mod-tabs { grid-template-columns: 1fr; }
+  }
+</style>
